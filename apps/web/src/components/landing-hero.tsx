@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 
 import { SceneBoundary, useMounted } from "@/components/assembly/scene-boundary";
 import { Reveal } from "@/components/reveal";
@@ -12,8 +12,28 @@ const LandingCanSat = lazy(() =>
   import("@/components/landing-cansat").then((m) => ({ default: m.LandingCanSat })),
 );
 
+/** Pausa el render 3D cuando el navegador omite el contenedor (fuera de pantalla). */
+function useRendering<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [active, setActive] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if ("contentVisibility" in document.documentElement.style) {
+      const onChange = (e: Event) => setActive(!(e as Event & { skipped: boolean }).skipped);
+      el.addEventListener("contentvisibilityautostatechange", onChange);
+      return () => el.removeEventListener("contentvisibilityautostatechange", onChange);
+    }
+    const io = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return { ref, active };
+}
+
 export function LandingHero() {
   const mounted = useMounted();
+  const { ref, active } = useRendering<HTMLDivElement>();
   return (
     <div className="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
       <div>
@@ -51,11 +71,14 @@ export function LandingHero() {
           </div>
         </Reveal>
       </div>
-      <div className="pointer-events-auto relative h-[22rem] sm:h-[30rem] lg:h-[34rem]">
+      <div
+        ref={ref}
+        className="pointer-events-auto relative h-[22rem] [contain-intrinsic-size:auto_none_auto_34rem] [content-visibility:auto] sm:h-[30rem] lg:h-[34rem]"
+      >
         {mounted && (
           <SceneBoundary>
             <Suspense fallback={null}>
-              <LandingCanSat />
+              <LandingCanSat active={active} />
             </Suspense>
           </SceneBoundary>
         )}

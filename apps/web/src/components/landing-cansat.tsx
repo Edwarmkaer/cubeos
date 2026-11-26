@@ -97,10 +97,11 @@ function CanSat({ still }: { still: boolean }) {
   );
 }
 
-export function LandingCanSat() {
+export function LandingCanSat({ active = true }: { active?: boolean }) {
   const reduced = Boolean(useReducedMotion());
   return (
     <Canvas
+      frameloop={active ? "always" : "never"}
       dpr={[1, 1.75]}
       camera={{ position: [0, 0.4, 7.2], fov: 32 }}
       gl={{ antialias: true, alpha: true }}
