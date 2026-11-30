@@ -13,9 +13,9 @@ El estado con backend Go queda en el tag `legacy/cubeos-v1`.
 
 ## Stack
 
-- Monorepo pnpm + Turbo: `apps/web`, `packages/ui`; `firmware/` con sketches Arduino.
+- Monorepo pnpm + Turbo con una sola app: `apps/web`.
 - Next.js (App Router), Tailwind, Zustand, three + React Three Fiber + drei.
-- Despliegue estático en Vercel, solo cuando Edwar lo pida.
+- Despliegue estático en Vercel (raíz del proyecto: `apps/web`).
 
 ## Comandos
 
@@ -24,35 +24,16 @@ El estado con backend Go queda en el tag `legacy/cubeos-v1`.
 
 ## Mapa del proyecto
 
-- `PRODUCT.md` — producto, superficies y alcance.
-- `DESIGN.md` — contrato visual (`draft`).
-- `CONTEXT.md` — glosario.
-- `docs/roadmap.md` — PRs previstos.
+- `docs/roadmap.md` — versiones y próximos pasos.
 - `docs/adr/` — decisiones.
-- `progress.md` — estado para la siguiente sesión.
-
-Un hecho vive en un solo archivo.
 
 ## Verificación requerida
 
-Para cambios de documentación: cada hecho tiene un dueño, los enlaces internos resuelven y `DESIGN.md` no pasa a `approved` sin referencia visual durable y aprobación explícita.
-
-Para UI web, además de `agent-kit/web/STANDARD.md`: inspeccionar en navegador (desktop y móvil) y aprobar la composición estática antes de añadir motion nuevo.
-
-## Skills relevantes
-
-- `impeccable` al diseñar, implementar o revisar la interfaz.
-- `reference-driven-ui` cuando existan referencias visuales dominantes.
-- `domain-modeling` al cambiar términos de `CONTEXT.md` o añadir ADRs.
-
-## Reglas por dominio
-
-Aplica `agent-kit/web/WORKFLOW.md` y `agent-kit/web/STANDARD.md`. No pasar `DESIGN.md` a `approved` sin aprobación explícita de la vista previa en el navegador.
-
-Shadcn sigue disponible para controles. La grilla Magic UI y la órbita Motion no forman parte de Pozo. `/lab` es archivo de exploración.
+Para UI web: inspeccionar en navegador (desktop y móvil) antes de dar algo por terminado.
 
 ## Reglas del proyecto
 
 - No usar ramas `codex/` ni atribución IA en commits.
 - Respuestas al usuario cortas y al grano.
 - El navegador integrado no tiene WebGL: verificar 3D con Playwright + Chrome.
+- Versionado: subir `version` en `package.json` y `apps/web/package.json` y etiquetar `vX.Y.Z` en cada merge relevante a `main`.

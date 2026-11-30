@@ -1,46 +1,93 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 
-import { Reveal } from "@/components/reveal";
+import { SceneBoundary, useMounted } from "@/components/assembly/scene-boundary";
+import { CubeLoader } from "@/components/cube-loader";
+import { floorText, footprints } from "@/components/landing-footprints";
+import { LandingNav } from "@/components/landing-nav";
+import { FLOOR_TILT, LandingTagline } from "@/components/landing-tagline";
+import PixelBlast from "@/components/vendor/pixel-blast/PixelBlast";
+import { cn } from "@/lib/utils";
+
+// WebGL solo existe en el navegador: el modelo se carga después de montar.
+const LandingHexapod = lazy(() =>
+  import("@/components/landing-hexapod").then((m) => ({ default: m.LandingHexapod })),
+);
+
+// Si el 3D no llega a avisar (error, WebGL desactivado), la carga no se queda para siempre.
+const LOADER_TIMEOUT_MS = 10000;
+
+/** Pausa el render 3D cuando el navegador omite el contenedor (fuera de pantalla). */
+function useRendering<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [active, setActive] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if ("contentVisibility" in document.documentElement.style) {
+      const onChange = (e: Event) => setActive(!(e as Event & { skipped: boolean }).skipped);
+      el.addEventListener("contentvisibilityautostatechange", onChange);
+      return () => el.removeEventListener("contentvisibilityautostatechange", onChange);
+    }
+    const io = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return { ref, active };
+}
 
 export function LandingHero() {
+  const mounted = useMounted();
+  const { ref, active } = useRendering<HTMLDivElement>();
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  useEffect(() => {
+    const id = window.setTimeout(onReady, LOADER_TIMEOUT_MS);
+    return () => window.clearTimeout(id);
+  }, [onReady]);
+
   return (
-    <div className="max-w-3xl">
-      <Reveal>
-        <p className="text-sm font-medium tracking-[0.14em] text-muted-foreground uppercase">
-          Proyecto personal · hardware + web
-        </p>
-      </Reveal>
-      <Reveal delay={0.08}>
-        <h1 className="mt-6 text-balance font-display text-[clamp(3rem,7vw,5.25rem)] leading-[1.08] font-semibold tracking-[-0.02em]">
-          Tu estación de tierra, en el navegador
-        </h1>
-      </Reveal>
-      <Reveal delay={0.16}>
-        <p className="mt-7 max-w-[40rem] text-lg leading-8 text-muted-foreground">
-          Lee la telemetría de tu placa en vivo y sigue el armado de tu modelo
-          3D paso a paso. Sin instalar nada.
-        </p>
-      </Reveal>
-      <Reveal delay={0.24}>
-        <div className="mt-10 flex flex-wrap items-center gap-8">
-          <Link
-            href="/visor"
-            className="pointer-events-auto group inline-flex items-center gap-2 text-lg font-medium"
-          >
-            Ver la demo
-            <ArrowRight className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-1" />
-          </Link>
-          <Link
-            href="/construccion"
-            className="pointer-events-auto text-lg text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Ver el armado 3D
-          </Link>
+    <div
+      ref={ref}
+      className="pointer-events-auto relative h-dvh min-h-[34rem] w-full [contain-intrinsic-size:auto_none_auto_44rem] [content-visibility:auto]"
+    >
+      {/* Fondo PixelBlast original, inclinado para que haga de suelo. Sin la onda de entrada:
+          la escena aparece de golpe cuando se va la pantalla de carga. */}
+      <div aria-hidden className="absolute inset-0">
+        <PixelBlast
+          tiltX={FLOOR_TILT}
+          pixelSize={2.5}
+          patternDensity={0.83}
+          glow={0.3}
+          edgeFade={0.25}
+          hoverRadius={45}
+          intro={false}
+          brushes={footprints}
+          textLayers={floorText}
+        />
+      </div>
+      <LandingTagline ready={ready} />
+      {mounted && (
+        <div className="absolute inset-0">
+          <SceneBoundary>
+            <Suspense fallback={null}>
+              <LandingHexapod active={active} onReady={onReady} />
+            </Suspense>
+          </SceneBoundary>
         </div>
-      </Reveal>
+      )}
+      <LandingNav />
+      {/* Pantalla de carga: tapa la escena hasta que el robot está pintado y luego se desvanece. */}
+      <div
+        aria-hidden={ready}
+        className={cn(
+          "absolute inset-0 z-30 grid place-items-center bg-well text-[#b497cf] transition-opacity duration-700 ease-out",
+          ready && "pointer-events-none opacity-0",
+        )}
+      >
+        <CubeLoader label="Cargando la escena" />
+      </div>
     </div>
   );
 }

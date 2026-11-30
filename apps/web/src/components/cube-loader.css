@@ -1,0 +1,71 @@
+/* Estilos del cubo de puntos (ver cube-loader.tsx). */
+.cube-loader {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), var(--dot-size, 5px));
+  grid-template-rows: repeat(var(--rows, 5), var(--dot-size, 5px));
+  gap: var(--gap, 4px);
+  width: max-content;
+  height: max-content;
+  color: currentColor;
+}
+
+.cube-loader span {
+  grid-column: var(--x);
+  grid-row: var(--y);
+  width: var(--dot-size, 5px);
+  height: var(--dot-size, 5px);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.08;
+  animation: cube-dot-idle var(--speed, 1.2s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: opacity, transform;
+}
+
+.cube-loader span.active {
+  opacity: 0.35;
+  animation-name: cube-dot-orbit;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+@keyframes cube-dot-idle {
+  0%,
+  100% {
+    opacity: 0.08;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes cube-dot-orbit {
+  0% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  60% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-loader span {
+    opacity: 0.15;
+    animation: none;
+  }
+  .cube-loader span.active {
+    opacity: 0.95;
+    transform: none;
+  }
+}

@@ -14,3 +14,10 @@ dist
 *.pem
 *.key
 .cubeos/
+
+# Modelo original del hexapodo (106 MB); en el repo va solo la version reducida
+apps/web/public/examples/awarehexapod/
+
+# Herramientas locales de agentes
+.claude/
+.superpowers/

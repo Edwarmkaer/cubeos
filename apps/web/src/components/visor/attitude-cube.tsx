@@ -49,7 +49,7 @@ export function AttitudeCube({
         {faces.map((face) => (
           <span
             key={face.label}
-            className="absolute inset-0 grid place-items-center bg-surface font-mono text-xs text-foreground/80"
+            className="absolute inset-0 grid place-items-center border border-foreground/15 bg-well/90 font-mono text-xs text-foreground/80"
             style={{ transform: face.transform, backfaceVisibility: "hidden" }}
           >
             {face.label}
