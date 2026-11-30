@@ -1,0 +1,32 @@
+Model Information:
+* title:	Crazyflie 2.X (cf2_assembly + cw_prop/ccw_prop)
+* source:	https://github.com/bitcraze/crazyflie-simulation (meshes/blender_files)
+* author:	Bitcraze AB (https://www.bitcraze.io)
+
+Model License:
+* license type:	MIT (https://github.com/bitcraze/crazyflie-simulation/blob/main/LICENSE)
+
+Cambios: se aplicaron los espejos de motores y soportes, y las cuatro hélices se exportaron como
+piezas separadas (prop_fl, prop_fr, prop_bl, prop_br) con el origen en el buje, en un solo GLB.
+
+MIT License
+
+Copyright (c) 2022 Bitcraze
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

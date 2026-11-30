@@ -3,60 +3,46 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import {
-  isAppPath,
-  isPublicActive,
-  publicNav,
-  stationTitle,
-} from "@/components/station-nav";
-import { SourceStatus } from "@/components/source-status";
-import { cn } from "@/lib/utils";
+import { CapsuleNav } from "@/components/capsule-nav";
+import { capsuleNav } from "@/components/station-nav";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const appPath = isAppPath(pathname);
+
+  // En el inicio solo va el logo, flotando sobre el hero.
+  if (pathname === "/") {
+    return (
+      // Mismo margen arriba y a los lados (y abajo para la cápsula): la escena queda enmarcada.
+      <header className="absolute inset-x-0 top-0 z-20 flex px-6 pt-6 md:px-10 md:pt-9 lg:px-14 lg:pt-12">
+        {/* El suelo dibuja el logo con su tramado: el texto del enlace es invisible (sigue siendo el
+            enlace accesible y clicable) y solo se ve si el suelo no pudo dibujarse. */}
+        <Link
+          href="/"
+          data-floor-logo
+          className="font-display text-3xl leading-none font-semibold tracking-[-0.02em] md:text-4xl text-transparent [html[data-floor-text=off]_&]:text-foreground"
+        >
+          CubeOS
+        </Link>
+      </header>
+    );
+  }
+
+  // Fuera del inicio, el fondo y la cápsula son los de la portada; la cápsula queda fija abajo y marca la página actual.
+  const capsuleActive = capsuleNav.find((item) => pathname.startsWith(item.href))?.href;
 
   return (
-    <header className="relative z-20 grid h-16 shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2 px-3 md:grid-cols-[1fr_auto_1fr] md:px-6 lg:px-10">
-      <Link
-        href="/"
-        className="min-w-0 justify-self-start font-display text-2xl leading-none font-semibold tracking-[-0.02em] md:text-3xl"
-      >
-        CubeOS
-      </Link>
-      <nav
-        aria-label="Principal"
-        className="flex items-center justify-self-center text-sm md:gap-1 md:text-base"
-      >
-        {publicNav.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={isPublicActive(link.href, pathname) ? "page" : undefined}
-            className={cn(
-              "rounded-md px-2 py-2 text-muted-foreground transition-colors hover:bg-well hover:text-foreground md:px-3",
-              isPublicActive(link.href, pathname) && "bg-well text-foreground"
-            )}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-      {appPath ? (
-        <p
-          className="flex items-center gap-2 justify-self-end text-xs text-muted-foreground md:text-sm"
-          role="status"
-          aria-live="polite"
+    <>
+      {/* Mismo fondo oscuro que la portada en todas las vistas. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-well" />
+      <CapsuleNav items={capsuleNav} activeHref={capsuleActive} className="fixed inset-x-0 bottom-4 z-30 md:bottom-6" />
+      <header className="relative z-20 flex h-16 shrink-0 items-center px-3 md:px-6 lg:px-10">
+        <Link
+          href="/"
+          className="min-w-0 font-display text-2xl leading-none font-semibold tracking-[-0.02em] md:text-3xl"
         >
-          <span className="hidden md:inline">{stationTitle(pathname)}</span>
-          <span aria-hidden className="hidden md:inline">
-            ·
-          </span>
-          <SourceStatus />
-        </p>
-      ) : (
-        <span aria-hidden />
-      )}
-    </header>
+          CubeOS
+        </Link>
+      </header>
+    </>
   );
 }

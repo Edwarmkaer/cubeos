@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Barlow, Big_Shoulders, Geist_Mono } from "next/font/google";
 
+import { DroneCameo } from "@/components/drone-cameo";
+import { RobotHint } from "@/components/robot-hint";
 import { SiteHeader } from "@/components/site-header";
 
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -37,6 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex h-full flex-col bg-background font-sans text-foreground">
         <SiteHeader />
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        <DroneCameo />
+        <RobotHint />
       </body>
     </html>
   );

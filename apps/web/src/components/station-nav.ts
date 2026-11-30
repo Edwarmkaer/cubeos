@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 import {
+  IconBook2,
   IconCube,
   IconPlugConnected,
   IconLayoutDashboard,
+  IconRadar2,
 } from "@tabler/icons-react";
 
 type StationIcon = ComponentType<{
@@ -15,6 +17,14 @@ export const publicNav = [
   { href: "/visor", label: "Visor" },
   { href: "/construccion", label: "Armado" },
   { href: "/conectar", label: "Conectar" },
+  { href: "/guia", label: "Guía" },
+] as const;
+
+/** Cápsula inferior compartida por Visor, Armado y Guía (mismos enlaces que la portada). */
+export const capsuleNav = [
+  { href: "/visor", label: "Visor", icon: IconRadar2 },
+  { href: "/construccion", label: "Armado", icon: IconCube },
+  { href: "/guia", label: "Guía", icon: IconBook2 },
 ] as const;
 
 export const stationNav: {

@@ -1,0 +1,11 @@
+Model Information:
+* title:	AwareHexapod
+* source:	https://sketchfab.com/3d-models/awarehexapod-15635645d90d4a4da2b8ba3d4e30d89e
+* author:	Pedro B. Goulart (https://sketchfab.com/Pebegou)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "AwareHexapod" (https://sketchfab.com/3d-models/awarehexapod-15635645d90d4a4da2b8ba3d4e30d89e) by Pedro B. Goulart (https://sketchfab.com/Pebegou) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

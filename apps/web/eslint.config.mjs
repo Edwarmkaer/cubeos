@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Componentes de terceros copiados tal cual.
+    "src/components/vendor/**",
   ]),
 ]);
 
