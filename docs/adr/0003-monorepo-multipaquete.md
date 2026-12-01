@@ -4,7 +4,7 @@ El frontend se construye ahora; el backend FastAPI llega en Sprint 2. Ambos debe
 
 **Decisión:** un monorepo pnpm con `apps/web` (Next.js, ver [0004](0004-nextjs-app-router.md)) ahora, `packages/telemetry` como única fuente del contrato, y `apps/api` reservado para Sprint 2. El slice de vista previa ya creó `apps/web` y `packages/telemetry`; `apps/api` sigue sin crearse.
 
-**Status:** amended by [0007](0007-web-only.md). Se conserva el monorepo con `apps/web`, `packages/ui` y `packages/telemetry`; el backend y `packages/contracts` salen del código activo (tag `legacy/cubeos-v1`).
+**Status:** amended by [0007](0007-web-only.md). El backend y `packages/contracts` salen del código activo (tag `legacy/cubeos-v1`). Desde v0.2.0 el monorepo (pnpm + Turbo) tiene una sola app, `apps/web`; los paquetes se integraron en ella.
 
 ## Considered Options
 

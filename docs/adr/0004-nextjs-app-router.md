@@ -6,7 +6,7 @@ Vite era el bundler del ADR 0001. El equipo trabaja más fluido en Next.js, y la
 
 Sustituye a [0001-stack-frontend.md](0001-stack-frontend.md) en la parte del bundler.
 
-**Status:** accepted
+**Status:** accepted; amended by [0007](0007-web-only.md): no hay `apps/api` ni Sprint 2, la app es estática. El mapa usa MapLibre en lugar de React-Leaflet, y los iconos son Lucide y Tabler.
 
 ## Considered Options
 
