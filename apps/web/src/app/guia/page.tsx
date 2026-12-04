@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { requireLiveSection } from "@/lib/sections";
 
 export const metadata: Metadata = {
   title: "Guía · CubeOS",
@@ -34,6 +35,7 @@ const steps = [
 const link = "underline underline-offset-2 hover:text-foreground";
 
 export default function GuidePage() {
+  requireLiveSection();
   return (
     <main className="mx-auto w-full max-w-5xl px-6 pt-16 pb-36 lg:px-10">
       <h1 className="font-display text-5xl font-semibold tracking-[-0.01em]">Control de misión para tus máquinas</h1>
