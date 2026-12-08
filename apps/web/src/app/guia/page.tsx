@@ -37,7 +37,7 @@ export default function GuidePage() {
 
       <H2 id="requisitos">Requisitos</H2>
       <Ul>
-        <li>Una cuenta (GitHub, Google o usuario y contraseña) para guardar tus proyectos.</li>
+        <li>Una cuenta (usuario y contraseña) para guardar tus proyectos.</li>
         <li>Chrome o Edge de escritorio para conectar la placa: usan Web Serial. El resto de CubeOS funciona en cualquier navegador moderno.</li>
         <li>Una placa que escriba texto por su puerto serie: Arduino, ESP32, Raspberry Pi Pico y similares.</li>
       </Ul>

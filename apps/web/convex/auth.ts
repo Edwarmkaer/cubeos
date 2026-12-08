@@ -1,5 +1,4 @@
 import { setupConvexAuth } from "@convex-dev/auth/server";
-import { setupGithub } from "@convex-dev/auth/methods/github/server";
 import { setupGoogle } from "@convex-dev/auth/methods/google/server";
 import { setupUsernamePassword } from "@convex-dev/auth/methods/username-password/server";
 
@@ -10,11 +9,6 @@ const ORIGINS = ["http://localhost:3100", "http://127.0.0.1:3100", "https://cube
 
 const auth = setupConvexAuth({ component: components.auth });
 export const { signOut, refreshSession, isAuthenticated } = auth;
-
-export const { startSignInWithGithub, completeSignInWithGithub } = setupGithub(auth, {
-  component: components.authGithub,
-  allowedRedirectOrigins: ORIGINS,
-}).attachUserCallbacks({ createUser: internal.users.createUserGithub });
 
 export const { startSignInWithGoogle, completeSignInWithGoogle } = setupGoogle(auth, {
   component: components.authGoogle,

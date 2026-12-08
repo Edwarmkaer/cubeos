@@ -1,13 +1,12 @@
 "use client";
 
-import { useSignInWithGithub } from "@convex-dev/auth/methods/github/react";
 import { useSignInWithGoogle } from "@convex-dev/auth/methods/google/react";
 import { useOauth } from "@convex-dev/auth/methods/oauth/react";
 import {
   useSignInWithUsernamePassword,
   useSignUpWithUsernamePassword,
 } from "@convex-dev/auth/methods/username-password/react";
-import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
+import { IconBrandGoogle } from "@tabler/icons-react";
 import { useConvexAuth, useMutation } from "convex/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -42,6 +41,9 @@ function safeNext(next: string | null) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/proyectos";
 }
 
+/** Google solo aparece cuando sus claves están puestas en Convex (NEXT_PUBLIC_AUTH_GOOGLE=1). */
+const GOOGLE = process.env.NEXT_PUBLIC_AUTH_GOOGLE === "1";
+
 export function SignInView() {
   return hasBackend ? <SignIn /> : <NoBackend />;
 }
@@ -51,7 +53,6 @@ function SignIn() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const { flowError } = useOauth();
-  const github = useSignInWithGithub(api.auth);
   const google = useSignInWithGoogle(api.auth);
   const signIn = useSignInWithUsernamePassword(api.auth);
   const signUp = useSignUpWithUsernamePassword(api.auth);
@@ -67,7 +68,7 @@ function SignIn() {
     if (isAuthenticated) router.replace(next);
   }, [isAuthenticated, router, next]);
 
-  const oauth = async (start: typeof github.signIn) => {
+  const oauth = async (start: typeof google.signIn) => {
     setError(null);
     const result = await start({ redirectTo: `${window.location.origin}/entrar?next=${encodeURIComponent(next)}` });
     if (result.status === "error") setError(message(result.userError.error));
@@ -90,22 +91,19 @@ function SignIn() {
         <h1 className="text-2xl font-medium">Entra a CubeOS</h1>
         <p className="mt-1 text-sm text-muted-foreground">Para crear tus proyectos y guardarlos en tu cuenta.</p>
 
-        <div className="mt-8 grid gap-2">
-          <Button variant="secondary" size="lg" className="h-11 justify-center" onClick={() => void oauth(github.signIn)}>
-            <IconBrandGithub className="size-5" stroke={1.75} />
-            Continuar con GitHub
-          </Button>
-          <Button variant="secondary" size="lg" className="h-11 justify-center" onClick={() => void oauth(google.signIn)}>
-            <IconBrandGoogle className="size-5" stroke={1.75} />
-            Continuar con Google
-          </Button>
-        </div>
+        {GOOGLE && (
+          <>
+            <Button variant="secondary" size="lg" className="mt-8 h-11 w-full justify-center" onClick={() => void oauth(google.signIn)}>
+              <IconBrandGoogle className="size-5" stroke={1.75} />
+              Continuar con Google
+            </Button>
+            <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-foreground/10" />o con usuario<span className="h-px flex-1 bg-foreground/10" />
+            </div>
+          </>
+        )}
 
-        <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-foreground/10" />o con usuario<span className="h-px flex-1 bg-foreground/10" />
-        </div>
-
-        <form onSubmit={submit} className="grid gap-3">
+        <form onSubmit={submit} className={cn("grid gap-3", !GOOGLE && "mt-8")}>
           <label className="grid gap-1.5 text-sm">
             <span className="text-muted-foreground">Usuario</span>
             <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} className="h-10" />

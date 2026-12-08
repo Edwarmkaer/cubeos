@@ -13,7 +13,7 @@ export default function Page() {
     <Doc slug="primeros-pasos" title="Primeros pasos" lead="De cero a tu primer proyecto en un par de minutos." toc={toc}>
       <H2 id="cuenta">Crea tu cuenta</H2>
       <P>
-        En <A href="/entrar">Entrar</A> puedes usar GitHub, Google o un usuario y contraseña. Tu cuenta guarda tus proyectos
+        En <A href="/entrar">Entrar</A> creas tu cuenta con un usuario y una contraseña (o con Google, si está activo). Tu cuenta guarda tus proyectos
         para abrirlos desde cualquier navegador.
       </P>
 

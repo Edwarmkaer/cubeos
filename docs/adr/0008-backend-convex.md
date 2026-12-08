@@ -16,7 +16,7 @@ quieren publicar y actualizar sin redesplegar la web.
 
 - Backend en **Convex**: base de datos reactiva, funciones TypeScript en el mismo monorepo
   (`apps/web/convex/`) y almacenamiento de archivos para los `.glb`.
-- Autenticación con **Convex Auth** (GitHub y Google).
+- Autenticación con **Convex Auth** (usuario y contraseña; Google opcional).
 - En Convex viven: usuarios, proyectos (canales, conexión, tablero, progreso de armado),
   modelos subidos y el catálogo de kits.
 - La **telemetría sigue entrando y quedándose en el navegador** (Web Serial; después
