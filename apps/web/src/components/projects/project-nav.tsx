@@ -5,14 +5,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 
+import { assemblyTotal } from "@/lib/projects/progress";
 import { cn } from "@/lib/utils";
 
 /** Cabecera de un proyecto: ruta de vuelta a Proyectos, su nombre y las pestañas. */
-export function ProjectNav({ id, name, hasModel }: { id: string; name: string; hasModel: boolean }) {
+export function ProjectNav({
+  id,
+  name,
+  model,
+  actions,
+}: {
+  id: string;
+  name: string;
+  model: { kind: string; kitSlug?: string };
+  /** A la derecha de las pestañas (en el Tablero: la conexión). */
+  actions?: React.ReactNode;
+}) {
   const pathname = usePathname();
   const tabs = [
     { href: `/p/${id}`, label: "Resumen" },
-    ...(hasModel ? [{ href: `/p/${id}/armado`, label: "Armado" }] : []),
+    ...(assemblyTotal(model) > 0 ? [{ href: `/p/${id}/armado`, label: "Armado" }] : []),
     { href: `/p/${id}/tablero`, label: "Tablero" },
   ];
   const active = [...tabs].reverse().find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.href;
@@ -26,6 +38,7 @@ export function ProjectNav({ id, name, hasModel }: { id: string; name: string; h
         <IconChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" />
         <span className="truncate font-medium">{name}</span>
       </p>
+      <div className="flex flex-wrap items-center gap-2">
       <nav aria-label="Secciones del proyecto" className="flex rounded-full bg-foreground/[0.04] p-1">
         {tabs.map((t) => (
           <Link
@@ -44,6 +57,8 @@ export function ProjectNav({ id, name, hasModel }: { id: string; name: string; h
           </Link>
         ))}
       </nav>
+      {actions}
+      </div>
     </div>
   );
 }

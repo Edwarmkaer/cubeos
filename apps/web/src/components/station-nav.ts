@@ -1,12 +1,12 @@
-import { IconBook2, IconCube, IconFolders, IconHome, IconUserCircle } from "@tabler/icons-react";
+import { IconBook2, IconPackage, IconFolders, IconHome, IconUserCircle } from "@tabler/icons-react";
 
 /**
- * Cápsula inferior (docs/specs/proyectos.md §3): los proyectos son el punto de partida. Armado
- * sigue aquí hasta que exista el catálogo de kits.
+ * Cápsula inferior (docs/specs/proyectos.md §3): los proyectos son el punto de partida y los kits,
+ * el escaparate para empezar sin modelo propio.
  */
 export const capsuleNav = [
   { href: "/proyectos", label: "Proyectos", icon: IconFolders },
-  { href: "/construccion", label: "Armado", icon: IconCube },
+  { href: "/kits", label: "Kits", icon: IconPackage },
   { href: "/guia", label: "Guía", icon: IconBook2 },
 ] as const;
 

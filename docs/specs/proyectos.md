@@ -40,7 +40,7 @@ qué datos enviar ni cómo. El proyecto es el punto de partida; conectar es el p
 `/visor`, `/construccion` y `/conectar` desaparecen: redirigen a `/proyectos` (o a `/kits`
 en el caso de construcción).
 
-**Navegación**: la cápsula de abajo pasa a ser *Inicio · Proyectos · Kits · Guía* (+ avatar).
+**Navegación**: la cápsula de abajo pasa a ser *Inicio · Proyectos · Kits · Guía · Cuenta*.
 Dentro de un proyecto, una segunda cápsula arriba a la izquierda con su nombre y las
 pestañas *Resumen · Armado · Código · Tablero*. Armado no aparece si el proyecto no tiene
 modelo; Tablero siempre.
@@ -147,8 +147,7 @@ projects         ownerId, name, kitId?, model, channels[], connection, board, as
   connection     { protocol: "usb" | "ble", baudRate }
   board          { blocks[], layout[] }   (el formato de lib/visor/layout.ts)
   assembly       { done: string[] }       (ids de pasos)
-kits             slug, name, summary, difficulty, modelStorageId, steps[], channels[],
-                 firmware { arduino, esp32 }, published
+kits             en el código (src/lib/kits.ts), no en Convex: los cura CubeOS
 boards           biblioteca de placas genéricas: slug, name, modelStorageId
 ```
 
@@ -179,10 +178,14 @@ boards           biblioteca de placas genéricas: slug, name, modelStorageId
    placas aparecen como «Pronto»), Resumen con pasos, nueva cápsula (Inicio · Proyectos ·
    Armado · Guía · Cuenta) y redirecciones de `/visor` y `/conectar`. El Tablero del proyecto
    aún es el Visor de siempre (tablero local, sin datos de ejemplo).
-2. **Tablero en el proyecto**: el Visor pasa a `/p/[id]/tablero`, conexión en la cabecera,
-   estados, reconexión con `getPorts()`, canales declarados, tablero guardado en Convex.
-3. **Modelos y kits**: subir `.glb`, biblioteca de placas, catálogo de kits, Microduck como
-   kit con su armado, progreso de armado en el proyecto.
+2. **Tablero en el proyecto** (hecha): el Visor pasa a `/p/[id]/tablero`, conexión en la
+   cabecera, estados, reconexión con `getPorts()`, canales declarados, aviso de canales
+   nuevos, tablero guardado en Convex y `firstReadingAt`/`lastLiveAt` al recibir datos.
+3. **Modelos y kits** (hecha, salvo la biblioteca de placas): subir `.glb` (hasta 25 MB, storage
+   de Convex), catálogo de kits en `src/lib/kits.ts` (Microduck con armado, Crazyflie y
+   Hexápodo), `/kits`, `/kits/[slug]` y `/kits/[slug]/armado` públicos, `/p/[id]/armado` con el
+   progreso guardado. `/construccion` redirige a `/kits`. La biblioteca de placas genéricas
+   queda en «Pronto»: faltan sus modelos.
 4. **Código**: generador de firmware y validador de formato; la Guía en formato docs.
 5. **Después**: Bluetooth (BLE), exportar/importar proyecto, compartir en solo lectura,
    grabar sesiones de telemetría.

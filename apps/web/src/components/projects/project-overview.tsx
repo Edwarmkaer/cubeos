@@ -229,7 +229,7 @@ function Page() {
   if (project === null) return <ProjectMissing />;
   return (
     <>
-      <ProjectNav id={project._id} name={project.name} hasModel={project.model.kind !== "none"} />
+      <ProjectNav id={project._id} name={project.name} model={project.model} />
       <Overview project={project} />
     </>
   );

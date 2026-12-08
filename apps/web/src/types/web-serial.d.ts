@@ -8,5 +8,6 @@ interface SerialPort extends EventTarget {
 }
 interface Serial extends EventTarget {
   requestPort(options?: { filters?: SerialPortInfo[] }): Promise<SerialPort>;
+  getPorts(): Promise<SerialPort[]>;
 }
 interface Navigator { readonly serial?: Serial }

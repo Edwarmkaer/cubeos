@@ -20,13 +20,16 @@ type State = {
   source: SourceKind;
   status: SourceStatus;
   error: string | null;
+  /** Cuándo se abrió la conexión actual: las lecturas anteriores son de otra sesión. */
+  connectedAt: number | null;
   profiles: Record<SourceKind, Profile>;
   readings: Reading[];
   lines: string[];
   lineCount: number;
   recording: boolean;
   recorded: Reading[];
-  connect: (source: SourceKind) => Promise<void>;
+  /** `reuse`: usa el puerto ya autorizado en vez de pedir uno (reconectar). */
+  connect: (source: SourceKind, options?: { reuse?: boolean }) => Promise<void>;
   disconnect: () => Promise<void>;
   select: (source: SourceKind) => Promise<void>;
   ingest: (line: string) => void;
@@ -44,6 +47,7 @@ export const useTelemetryStore = create<State>()(
       source: "demo",
       status: "idle",
       error: null,
+      connectedAt: null,
       profiles: { demo: demoProfile, serial: emptyProfile() },
       readings: [],
       lines: [],
@@ -51,10 +55,11 @@ export const useTelemetryStore = create<State>()(
       recording: false,
       recorded: [],
 
-      connect: async (source) => {
+      connect: async (source, options) => {
         await get().disconnect();
         const g = ++generation;
-        set({ source, status: "connecting", error: null, readings: [], lines: [], lineCount: 0 });
+        // Al reconectar se conservan las lecturas y líneas anteriores.
+        set({ source, status: "connecting", error: null, ...(options?.reuse ? {} : { readings: [], lines: [], lineCount: 0 }) });
         const onLine = (line: string) => g === generation && get().ingest(line);
         try {
           const opened =
@@ -64,10 +69,10 @@ export const useTelemetryStore = create<State>()(
                   if (g !== generation) return;
                   active = null;
                   set({ status: error ? "error" : "idle", error: error?.message ?? null });
-                });
+                }, options);
           if (g !== generation) return void opened.close();
           active = opened;
-          set({ status: "live" });
+          set({ status: "live", connectedAt: Date.now() });
         } catch (error) {
           if (g !== generation) return;
           const cancelled = error instanceof DOMException && error.name === "NotFoundError";

@@ -6,7 +6,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { ConnectPicker } from "@/components/visor/connect-picker";
 import { useTelemetryStore } from "@/lib/telemetry/store";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +85,7 @@ const time = (t: number) => {
 };
 
 /** Monitor serial: las líneas tal como llegan de la placa, una por lectura, con hora, pausa y seguimiento. */
-export function SerialMonitor() {
+export function SerialMonitor({ empty }: { empty: React.ReactNode }) {
   const status = useTelemetryStore((s) => s.status);
   const disconnect = useTelemetryStore((s) => s.disconnect);
 
@@ -130,7 +129,7 @@ export function SerialMonitor() {
 
       <div className="relative min-h-0 flex-1">
         {!live && log.length === 0 ? (
-          <ConnectPicker />
+          empty
         ) : (
           <div
             ref={scroller}

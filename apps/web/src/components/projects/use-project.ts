@@ -14,3 +14,6 @@ export function useProject() {
   const project = useQuery(api.projects.get, valid ? { id: id as Id<"projects"> } : "skip");
   return valid ? project : null;
 }
+
+/** El proyecto tal como lo devuelve `projects.get` (con la URL de su modelo subido, si hay). */
+export type Project = NonNullable<ReturnType<typeof useProject>>;

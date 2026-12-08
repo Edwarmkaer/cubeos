@@ -12,8 +12,8 @@ const steps = [
     n: "01",
     title: "Armar",
     text: "Carga tu modelo 3D y una guía en Markdown o JSON. Sigue el armado pieza por pieza, con la vista explosionada.",
-    href: "/construccion",
-    cta: "Ver el armado",
+    href: "/kits",
+    cta: "Ver los kits",
   },
   {
     n: "02",

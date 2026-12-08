@@ -1,14 +1,17 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError, v } from "convex/values";
 
+import { kitBySlug } from "../src/lib/kits";
 import { initialBoard } from "../src/lib/visor/layout";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { vBoard, vChannel, vConnection, vModel } from "./schema";
 
 const NAME_MAX = 60;
 const CHANNELS_MAX = 32;
+/** Tamaño máximo de un `.glb` subido. */
+export const UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
 
 async function requireUser(ctx: QueryCtx | MutationCtx) {
   const userId = await getAuthUserId(ctx);
@@ -56,15 +59,44 @@ export const list = query({
   },
 });
 
+/** El proyecto y, si su modelo es un archivo subido, la URL para descargarlo. */
 export const get = query({
   args: { id: v.id("projects") },
-  handler: (ctx, { id }) => ownProject(ctx, id),
+  handler: async (ctx, { id }) => {
+    const project = await ownProject(ctx, id);
+    if (!project) return null;
+    const modelFileUrl = project.model.kind === "upload" ? await ctx.storage.getUrl(project.model.storageId) : null;
+    return { ...project, modelFileUrl };
+  },
 });
+
+/** URL firmada para subir un `.glb` (el cliente la usa con POST y recibe su storageId). */
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    await requireUser(ctx);
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+async function checkModel(ctx: MutationCtx, model: Doc<"projects">["model"]) {
+  if (model.kind === "kit" && !kitBySlug(model.kitSlug)) throw new ConvexError("Ese kit no existe");
+  if (model.kind === "library") throw new ConvexError("La biblioteca de placas aún no está disponible");
+  if (model.kind === "upload") {
+    const file = await ctx.db.system.get(model.storageId);
+    if (!file) throw new ConvexError("No encontramos el archivo subido");
+    if (file.size > UPLOAD_MAX_BYTES) {
+      await ctx.storage.delete(model.storageId);
+      throw new ConvexError("El modelo pasa de 25 MB");
+    }
+  }
+}
 
 export const create = mutation({
   args: { name: v.string(), model: vModel, channels: v.array(vChannel), connection: vConnection },
   handler: async (ctx, args) => {
     const ownerId = await requireUser(ctx);
+    await checkModel(ctx, args.model);
     const channels = cleanChannels(args.channels);
     return await ctx.db.insert("projects", {
       ownerId,
@@ -114,5 +146,37 @@ export const remove = mutation({
     if (!project) throw new ConvexError("Proyecto no encontrado");
     if (project.model.kind === "upload") await ctx.storage.delete(project.model.storageId);
     await ctx.db.delete(id);
+  },
+});
+
+/** Canales que llegaron por la conexión y el usuario decidió guardar en el proyecto. */
+export const addChannels = mutation({
+  args: { id: v.id("projects"), channels: v.array(vChannel) },
+  handler: async (ctx, { id, channels }) => {
+    const project = await ownProject(ctx, id);
+    if (!project) throw new ConvexError("Proyecto no encontrado");
+    const merged = cleanChannels([...project.channels, ...channels]);
+    await ctx.db.patch(id, { channels: merged, updatedAt: Date.now() });
+  },
+});
+
+/** Hay datos en vivo: la primera lectura completa el paso «Conectar»; la última alimenta el resumen. */
+export const markLive = mutation({
+  args: { id: v.id("projects") },
+  handler: async (ctx, { id }) => {
+    const project = await ownProject(ctx, id);
+    if (!project) return;
+    const now = Date.now();
+    await ctx.db.patch(id, { firstReadingAt: project.firstReadingAt ?? now, lastLiveAt: now });
+  },
+});
+
+/** Pasos del armado ya hechos (ids de paso del kit). */
+export const setAssembly = mutation({
+  args: { id: v.id("projects"), done: v.array(v.string()) },
+  handler: async (ctx, { id, done }) => {
+    const project = await ownProject(ctx, id);
+    if (!project) throw new ConvexError("Proyecto no encontrado");
+    await ctx.db.patch(id, { assemblyDone: [...new Set(done)].slice(0, 200), updatedAt: Date.now() });
   },
 });
