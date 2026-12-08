@@ -1,94 +1,71 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+
+import { A, Doc, H2, Note, P, Steps, Ul } from "@/components/guide/doc";
 
 export const metadata: Metadata = {
   title: "Guía · CubeOS",
-  description: "Qué es CubeOS y cómo usarlo: armar tu modelo 3D, conectar tu placa y observar su telemetría.",
+  description: "Cómo usar CubeOS: crea un proyecto, ármalo, escribe el código de tu placa, conéctala y mira sus datos.",
 };
 
-const steps = [
-  {
-    n: "01",
-    title: "Armar",
-    text: "Carga tu modelo 3D y una guía en Markdown o JSON. Sigue el armado pieza por pieza, con la vista explosionada.",
-    href: "/kits",
-    cta: "Ver los kits",
-  },
-  {
-    n: "02",
-    title: "Conectar",
-    text: "Cualquier placa que escriba líneas por USB: JSON, CSV o clave=valor. Tú eliges qué campo es cada cosa.",
-    href: "/proyectos",
-    cta: "Crear un proyecto",
-  },
-  {
-    n: "03",
-    title: "Observar",
-    text: "Orientación, mapa y gráficas se generan desde tu perfil. Graba la sesión a CSV cuando quieras.",
-    href: "/proyectos",
-    cta: "Ir a mis proyectos",
-  },
+const toc = [
+  { id: "que-es", title: "Qué es CubeOS" },
+  { id: "flujo", title: "El flujo" },
+  { id: "requisitos", title: "Requisitos" },
+  { id: "privacidad", title: "Tus datos" },
+  { id: "creditos", title: "Créditos" },
 ];
-
-const link = "underline underline-offset-2 hover:text-foreground";
 
 export default function GuidePage() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 pt-16 pb-36 lg:px-10">
-      <h1 className="font-display text-5xl font-semibold tracking-[-0.01em]">Control de misión para tus máquinas</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-8 text-pretty text-muted-foreground">
-        CubeOS es una consola en el navegador para robots, CanSats y cualquier placa con USB: conectas el
-        dispositivo, ves su telemetría en vivo y sigues el armado de su modelo 3D. No hay servidor: tus datos no
-        salen del navegador.
-      </p>
+    <Doc slug="" title="Introducción" lead="CubeOS es una estación de tierra en el navegador para robots, CanSats y cualquier placa con USB." toc={toc}>
+      <H2 id="que-es">Qué es CubeOS</H2>
+      <P>
+        Reúne en un solo sitio el camino completo de un proyecto de electrónica con telemetría: su modelo 3D, el armado paso a
+        paso, el código que corre en la placa y un tablero con sus datos en vivo.
+      </P>
 
-      <ol className="mt-14 grid gap-10 md:grid-cols-3">
-        {steps.map((s) => (
-          <li key={s.n} className="border-t border-foreground/15 pt-6">
-            <p className="font-mono text-xs text-[var(--chart-roll)]">{s.n}</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold">{s.title}</h2>
-            <p className="mt-3 text-base leading-7 text-muted-foreground">{s.text}</p>
-            <Link href={s.href} className="group mt-5 inline-flex items-center gap-2 text-base font-medium">
-              {s.cta}
-              <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <H2 id="flujo">El flujo</H2>
+      <Steps
+        items={[
+          { title: "Crea un proyecto", body: <>Desde un <A href="/guia/kits">kit</A> o desde cero, con o sin <A href="/guia/modelos">modelo 3D</A>. Ver <A href="/guia/primeros-pasos">Primeros pasos</A>.</> },
+          { title: "Ármalo", body: <>Los kits traen su armado guiado: pieza a pieza, con el modelo 3D.</> },
+          { title: "Escribe el código", body: <>Una línea JSON por lectura. CubeOS te genera el <A href="/guia/firmware">firmware de ejemplo</A> con tus canales.</> },
+          { title: "Conecta la placa", body: <>Por USB desde Chrome o Edge. Ver <A href="/guia/conectar">Conectar por USB</A>.</> },
+          { title: "Mira tus datos", body: <>En el <A href="/guia/tablero">tablero</A> del proyecto: monitor, valores, gráficas y el modelo moviéndose.</> },
+        ]}
+      />
 
-      <section className="mt-16 border-t border-foreground/15 pt-6">
-        <h2 className="font-display text-2xl font-semibold">Requisitos</h2>
-        <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-          Para conectar una placa necesitas Chrome o Edge en escritorio (usan Web Serial). El visor y el armado
-          funcionan en cualquier navegador moderno, también con datos de demostración.
-        </p>
-      </section>
+      <H2 id="requisitos">Requisitos</H2>
+      <Ul>
+        <li>Una cuenta (GitHub, Google o usuario y contraseña) para guardar tus proyectos.</li>
+        <li>Chrome o Edge de escritorio para conectar la placa: usan Web Serial. El resto de CubeOS funciona en cualquier navegador moderno.</li>
+        <li>Una placa que escriba texto por su puerto serie: Arduino, ESP32, Raspberry Pi Pico y similares.</li>
+      </Ul>
 
-      <footer className="mt-16 space-y-2 border-t border-foreground/15 pt-6 text-sm text-muted-foreground">
-        <p>
-          Proyecto personal de Edwar, de código abierto en{" "}
-          <a className={link} href="https://github.com/Edwarmkaer/cubeos">
-            GitHub
-          </a>
-          .
-        </p>
-        <p className="text-xs">
-          Robot del inicio basado en{" "}
-          <a className={link} href="https://sketchfab.com/3d-models/awarehexapod-15635645d90d4a4da2b8ba3d4e30d89e">
-            “AwareHexapod”
-          </a>{" "}
-          de{" "}
-          <a className={link} href="https://sketchfab.com/Pebegou">
-            Pedro B. Goulart
-          </a>
-          , con licencia{" "}
-          <a className={link} href="http://creativecommons.org/licenses/by/4.0/">
-            CC BY 4.0
-          </a>
-          . Fondo PixelBlast de React Bits; navegación y carga basadas en componentes de 21st.dev.
-        </p>
-      </footer>
-    </main>
+      <H2 id="privacidad">Tus datos</H2>
+      <P>
+        En tu cuenta se guarda el proyecto: nombre, canales, modelo, tablero y progreso. La telemetría no: las lecturas de tu
+        placa se quedan en tu navegador y desaparecen al cerrar la pestaña.
+      </P>
+      <Note>CubeOS solo anota cuándo llegó la primera lectura y la última vez que estuvo en vivo, para mostrarlo en el resumen.</Note>
+
+      <H2 id="creditos">Créditos</H2>
+      <P>
+        Proyecto personal de Edwar, de código abierto en <A href="https://github.com/Edwarmkaer/cubeos">GitHub</A>.
+      </P>
+      <Ul>
+        <li>
+          Microduck: CAD de <A href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</A> (Apache-2.0).
+        </li>
+        <li>
+          Crazyflie: modelo de <A href="https://github.com/bitcraze/crazyflie-simulation">Bitcraze AB</A> (MIT).
+        </li>
+        <li>
+          Hexápodo: basado en <A href="https://sketchfab.com/3d-models/awarehexapod-15635645d90d4a4da2b8ba3d4e30d89e">“AwareHexapod”</A> de{" "}
+          <A href="https://sketchfab.com/Pebegou">Pedro B. Goulart</A>, con licencia <A href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</A>.
+        </li>
+        <li>Fondo PixelBlast de React Bits; navegación y carga basadas en componentes de 21st.dev.</li>
+      </Ul>
+    </Doc>
   );
 }
