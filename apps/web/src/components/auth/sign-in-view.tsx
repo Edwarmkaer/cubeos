@@ -12,6 +12,7 @@ import { useConvexAuth, useMutation } from "convex/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { NoBackend, hasBackend } from "@/components/convex-client-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,10 @@ function safeNext(next: string | null) {
 }
 
 export function SignInView() {
+  return hasBackend ? <SignIn /> : <NoBackend />;
+}
+
+function SignIn() {
   const { isAuthenticated } = useConvexAuth();
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
