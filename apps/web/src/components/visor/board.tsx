@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { ChartBlock, ValueBlock, useField } from "@/components/visor/channel-blocks";
 import { Tile } from "@/components/visor/tile";
 import { useBoardStore } from "@/lib/visor/board-store";
-import { COLS, REMOVABLE, ROWS, SIZES, readingOrder } from "@/lib/visor/layout";
-import type { Block, BlockKind } from "@/lib/visor/layout";
+import { COLS, REMOVABLE, ROWS, SIZES, addBlock, readingOrder, removeBlock, withLayout } from "@/lib/visor/layout";
+import type { Block, BlockKind, Board as BoardData } from "@/lib/visor/layout";
 import { useTelemetryStore } from "@/lib/telemetry/store";
 import { cn } from "@/lib/utils";
 
@@ -40,25 +40,33 @@ function BlockTitle({ block, children }: { block: Block; children: (title: strin
 /**
  * Tablero del visor: bloques en una rejilla de 12 columnas. Fuera de edición es un mosaico fijo
  * (clic amplía un bloque). En edición los bloques se arrastran, se redimensionan desde la esquina,
- * se quitan y se añaden desde el catálogo. Se guarda en el navegador, por proyecto.
+ * se quitan y se añaden desde el catálogo. El dueño del tablero (el proyecto) lo guarda.
  */
 export function Board({
   wide,
+  board,
+  onChange,
+  onReset,
+  canAddModel,
   render,
 }: {
   wide: boolean;
+  board: BoardData;
+  onChange: (board: BoardData) => void;
+  /** Tablero con el que nació el proyecto, para «Restablecer». */
+  onReset: () => void;
+  /** Si el proyecto tiene representación 3D (si no, el catálogo no ofrece Modelo). */
+  canAddModel: boolean;
   /** Contenido de los bloques fijos (monitor y modelo), que dependen de la vista. */
   render: (block: Block, focused: boolean) => React.ReactNode;
 }) {
-  const source = useTelemetryStore((s) => s.source);
-  const board = useBoardStore((s) => s.boards[source]);
   const editing = useBoardStore((s) => s.editing);
-  const setLayout = useBoardStore((s) => s.setLayout);
-  const remove = useBoardStore((s) => s.remove);
+  const setEditing = useBoardStore((s) => s.setEditing);
   const [focus, setFocus] = useState<string | null>(null);
   const { ref, w, h } = useSize();
 
-  useEffect(() => void useBoardStore.persist.rehydrate(), []);
+  // Al salir del tablero, la edición no se queda abierta para la próxima vez.
+  useEffect(() => () => setEditing(false), [setEditing]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFocus(null);
     window.addEventListener("keydown", onKey);
@@ -86,10 +94,7 @@ export function Board({
           focused={focused === block.id}
           editing={editing}
           onToggle={() => setFocus((f) => (f === block.id ? null : block.id))}
-          onRemove={REMOVABLE(block) ? () => remove(source, block.id) : undefined}
-          className={cn(
-            block.kind === "monitor" && "has-[[data-connect]]:[&>div:first-child]:invisible",
-          )}
+          onRemove={REMOVABLE(block) ? () => onChange(removeBlock(board, block.id)) : undefined}
         >
           {block.kind === "value" ? (
             <ValueBlock channel={block.channel ?? ""} />
@@ -122,7 +127,11 @@ export function Board({
               gridConfig={{ cols: COLS, rowHeight, margin: [GAP, GAP], containerPadding: [0, 0] }}
               dragConfig={{ enabled: editing, cancel: ".tile-remove", threshold: 4 }}
               resizeConfig={{ enabled: editing, handles: ["se"] }}
-              onLayoutChange={(next) => editing && setLayout(source, next)}
+              onLayoutChange={(next) => {
+                if (!editing) return;
+                const updated = withLayout(board, next);
+                if (JSON.stringify(updated.layout) !== JSON.stringify(board.layout)) onChange(updated);
+              }}
               className={cn("visor-board", editing && "is-editing")}
             >
               {board.blocks.map((block) => (
@@ -157,7 +166,13 @@ export function Board({
           </div>
         )}
       </div>
-      {wide && <EditBar />}
+      {wide && (
+        <EditBar
+          hasModel={!canAddModel || board.blocks.some((b) => b.kind === "model")}
+          onAdd={(kind, channel) => onChange(addBlock(board, kind, channel))}
+          onReset={onReset}
+        />
+      )}
     </>
   );
 }
@@ -168,14 +183,18 @@ const CATALOG: { kind: BlockKind; label: string }[] = [
 ];
 
 /** Botón de organizar (junto a la cápsula) y, en edición, añadir, restablecer y listo. */
-function EditBar() {
-  const source = useTelemetryStore((s) => s.source);
+function EditBar({
+  hasModel,
+  onAdd,
+  onReset,
+}: {
+  hasModel: boolean;
+  onAdd: (kind: BlockKind, channel?: string) => void;
+  onReset: () => void;
+}) {
   const fields = useTelemetryStore((s) => s.profiles[s.source].fields);
-  const blocks = useBoardStore((s) => s.boards[source].blocks);
   const editing = useBoardStore((s) => s.editing);
   const setEditing = useBoardStore((s) => s.setEditing);
-  const add = useBoardStore((s) => s.add);
-  const reset = useBoardStore((s) => s.reset);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
 
@@ -191,9 +210,8 @@ function EditBar() {
     };
   }, [open]);
 
-  const hasModel = blocks.some((b) => b.kind === "model");
   const choose = (kind: BlockKind, channel?: string) => {
-    add(source, kind, channel);
+    onAdd(kind, channel);
     setOpen(false);
   };
 
@@ -223,7 +241,7 @@ function EditBar() {
                     </MenuItem>
                   ))
                 ) : (
-                  <p className="px-2.5 pb-1 text-sm text-muted-foreground/60">Conecta tu proyecto para ver sus canales</p>
+                  <p className="px-2.5 pb-1 text-sm text-muted-foreground/60">Aún no hay canales: declara alguno o conecta la placa</p>
                 )}
               </div>
             ))}
@@ -236,7 +254,7 @@ function EditBar() {
             <Button variant="ghost" size="icon" onClick={() => setOpen((o) => !o)} aria-label="Añadir bloque" title="Añadir bloque" aria-expanded={open}>
               <Plus />
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => reset(source)} aria-label="Restablecer" title="Restablecer">
+            <Button variant="ghost" size="icon" onClick={onReset} aria-label="Restablecer" title="Restablecer">
               <RotateCcw />
             </Button>
             <Button

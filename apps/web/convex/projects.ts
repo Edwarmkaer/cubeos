@@ -116,3 +116,25 @@ export const remove = mutation({
     await ctx.db.delete(id);
   },
 });
+
+/** Canales que llegaron por la conexión y el usuario decidió guardar en el proyecto. */
+export const addChannels = mutation({
+  args: { id: v.id("projects"), channels: v.array(vChannel) },
+  handler: async (ctx, { id, channels }) => {
+    const project = await ownProject(ctx, id);
+    if (!project) throw new ConvexError("Proyecto no encontrado");
+    const merged = cleanChannels([...project.channels, ...channels]);
+    await ctx.db.patch(id, { channels: merged, updatedAt: Date.now() });
+  },
+});
+
+/** Hay datos en vivo: la primera lectura completa el paso «Conectar»; la última alimenta el resumen. */
+export const markLive = mutation({
+  args: { id: v.id("projects") },
+  handler: async (ctx, { id }) => {
+    const project = await ownProject(ctx, id);
+    if (!project) return;
+    const now = Date.now();
+    await ctx.db.patch(id, { firstReadingAt: project.firstReadingAt ?? now, lastLiveAt: now });
+  },
+});

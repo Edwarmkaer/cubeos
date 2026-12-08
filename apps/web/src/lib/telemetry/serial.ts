@@ -8,13 +8,21 @@ export function serialSupported() {
 
 const MAX_BUFFER = 64 * 1024;
 
+/** El primer puerto que el usuario ya autorizó en este sitio (para reconectar sin elegirlo). */
+export async function knownPort() {
+  if (!serialSupported()) return null;
+  const ports = await navigator.serial!.getPorts();
+  return ports[0] ?? null;
+}
+
 export async function openSerial(
   baudRate: number,
   onLine: (line: string) => void,
   onEnd: (error: Error | null) => void,
+  { reuse = false }: { reuse?: boolean } = {},
 ): Promise<LineSource> {
   if (!navigator.serial) throw new Error("Este navegador no soporta Web Serial. Usa Chrome o Edge.");
-  const port = await navigator.serial.requestPort();
+  const port = (reuse && (await knownPort())) || (await navigator.serial.requestPort());
   await port.open({ baudRate });
 
   let closing = false;

@@ -179,8 +179,9 @@ boards           biblioteca de placas genéricas: slug, name, modelStorageId
    placas aparecen como «Pronto»), Resumen con pasos, nueva cápsula (Inicio · Proyectos ·
    Armado · Guía · Cuenta) y redirecciones de `/visor` y `/conectar`. El Tablero del proyecto
    aún es el Visor de siempre (tablero local, sin datos de ejemplo).
-2. **Tablero en el proyecto**: el Visor pasa a `/p/[id]/tablero`, conexión en la cabecera,
-   estados, reconexión con `getPorts()`, canales declarados, tablero guardado en Convex.
+2. **Tablero en el proyecto** (hecha): el Visor pasa a `/p/[id]/tablero`, conexión en la
+   cabecera, estados, reconexión con `getPorts()`, canales declarados, aviso de canales
+   nuevos, tablero guardado en Convex y `firstReadingAt`/`lastLiveAt` al recibir datos.
 3. **Modelos y kits**: subir `.glb`, biblioteca de placas, catálogo de kits, Microduck como
    kit con su armado, progreso de armado en el proyecto.
 4. **Código**: generador de firmware y validador de formato; la Guía en formato docs.

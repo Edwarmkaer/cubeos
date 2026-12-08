@@ -6,12 +6,9 @@ import { CubeLoader } from "@/components/cube-loader";
 import { Board } from "@/components/visor/board";
 import { RobotViewer } from "@/components/visor/robot-viewer";
 import { SerialMonitor } from "@/components/visor/serial-monitor";
+import type { Board as BoardData } from "@/lib/visor/layout";
 import { useTelemetryStore } from "@/lib/telemetry/store";
-import { useSource } from "@/lib/telemetry/use-source";
 import { cn } from "@/lib/utils";
-
-/** Microduck de Pollen Robotics (Apache-2.0), convertido por piezas: ver microduck-licencia.txt. */
-const MODEL_URL = "/models/microduck.glb";
 
 const WIDE = "(min-width: 768px)";
 function useWide() {
@@ -26,36 +23,45 @@ function useWide() {
   );
 }
 
-// La pantalla de carga se queda al menos un instante (sin parpadeo) y nunca más que el tope.
+// La pantalla de carga se queda un instante (sin parpadeo) mientras el tablero toma tamaño.
 const LOADER_MIN_MS = 700;
-const LOADER_MAX_MS = 2500;
-function useLoading(ready: boolean) {
-  const [minDone, setMinDone] = useState(false);
-  const [maxDone, setMaxDone] = useState(false);
+function useLoading() {
+  const [done, setDone] = useState(false);
   useEffect(() => {
-    const a = window.setTimeout(() => setMinDone(true), LOADER_MIN_MS);
-    const b = window.setTimeout(() => setMaxDone(true), LOADER_MAX_MS);
-    return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(b);
-    };
+    const t = window.setTimeout(() => setDone(true), LOADER_MIN_MS);
+    return () => window.clearTimeout(t);
   }, []);
-  return !maxDone && !(minDone && ready);
+  return !done;
 }
 
 /**
- * Visor: tablero de bloques organizable. Por defecto, a la izquierda el monitor con las líneas
- * crudas de la placa y a la derecha su representación 3D, que gira con roll/pitch/yaw si llegan.
- * Ver docs/specs/visor.md.
+ * Visor: el tablero de bloques de un proyecto. El monitor muestra las líneas crudas de la placa y
+ * el modelo 3D gira con roll/pitch/yaw si llegan. Ver docs/specs/visor.md y proyectos.md §4.6.
  */
-export function VisorApp({ header }: { header?: React.ReactNode }) {
-  // Sin datos de ejemplo: el tablero espera a que conectes tu placa.
-  useSource({ autoDemo: false });
+export function VisorApp({
+  header,
+  notice,
+  board,
+  onBoard,
+  onReset,
+  modelUrl,
+  empty,
+}: {
+  header?: React.ReactNode;
+  /** Aviso sobre el tablero (p. ej. canales nuevos). */
+  notice?: React.ReactNode;
+  board: BoardData;
+  onBoard: (board: BoardData) => void;
+  onReset: () => void;
+  /** Representación 3D del proyecto; null si no tiene. */
+  modelUrl: string | null;
+  /** Qué muestra el monitor antes de que llegue la primera línea. */
+  empty: React.ReactNode;
+}) {
   const wide = useWide();
-  const status = useTelemetryStore((s) => s.status);
   const latest = useTelemetryStore((s) => s.readings.at(-1));
   const att = useTelemetryStore((s) => s.profiles[s.source].attitude);
-  const loading = useLoading(status !== "connecting");
+  const loading = useLoading();
 
   const pose = att && latest && [att.roll, att.pitch, att.yaw].every((k) => k in latest.values)
     ? { roll: latest.values[att.roll], pitch: latest.values[att.pitch], yaw: latest.values[att.yaw] }
@@ -64,7 +70,8 @@ export function VisorApp({ header }: { header?: React.ReactNode }) {
   return (
     <>
       {header}
-      <h1 className="sr-only">Visor de telemetría</h1>
+      {notice}
+      <h1 className="sr-only">Tablero del proyecto</h1>
       <div
         aria-hidden={!loading}
         className={cn(
@@ -72,16 +79,20 @@ export function VisorApp({ header }: { header?: React.ReactNode }) {
           !loading && "pointer-events-none opacity-0",
         )}
       >
-        <CubeLoader label="Cargando el visor" />
+        <CubeLoader label="Cargando el tablero" />
       </div>
       <Board
         wide={wide}
+        board={board}
+        onChange={onBoard}
+        onReset={onReset}
+        canAddModel={modelUrl !== null}
         render={(block, focused) =>
           block.kind === "monitor" ? (
-            <SerialMonitor />
-          ) : (
-            <RobotViewer modelUrl={MODEL_URL} attitude={pose} mode={focused ? "focus" : "grid"} />
-          )
+            <SerialMonitor empty={empty} />
+          ) : modelUrl ? (
+            <RobotViewer modelUrl={modelUrl} attitude={pose} mode={focused ? "focus" : "grid"} />
+          ) : null
         }
       />
     </>
