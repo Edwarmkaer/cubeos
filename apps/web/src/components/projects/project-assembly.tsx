@@ -14,7 +14,7 @@ import { api } from "@convex/_generated/api";
 
 const SAVE_DELAY_MS = 800;
 
-/** Armado del proyecto: el paso a paso de su kit, con el progreso guardado en el proyecto. */
+/** Armado del proyecto: el paso a paso del proyecto de la comunidad del que parte, con el progreso guardado en el proyecto. */
 function Loaded({ project }: { project: Project }) {
   const setAssembly = useMutation(api.projects.setAssembly);
   const timer = useRef<number | undefined>(undefined);

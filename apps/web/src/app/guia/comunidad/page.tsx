@@ -1,28 +1,28 @@
 import { A, Doc, H2, P, Table, Ul } from "@/components/guide/doc";
 import { KITS } from "@/lib/kits";
 
-export const metadata = { title: "Kits y armado · Guía · CubeOS" };
+export const metadata = { title: "Proyectos de la comunidad · Guía · CubeOS" };
 
 const toc = [
-  { id: "kits", title: "Qué es un kit" },
+  { id: "que-son", title: "Qué son" },
   { id: "catalogo", title: "Catálogo" },
   { id: "armado", title: "El armado" },
 ];
 
 export default function Page() {
   return (
-    <Doc slug="kits" title="Kits y armado" lead="Proyectos modelo listos para empezar, con su armado paso a paso." toc={toc}>
-      <H2 id="kits">Qué es un kit</H2>
+    <Doc slug="comunidad" title="Proyectos de la comunidad" lead="Proyectos publicados para empezar sin partir de cero, algunos con su armado paso a paso." toc={toc}>
+      <H2 id="que-son">Qué son</H2>
       <P>
-        Un kit es un proyecto publicado por CubeOS: su modelo 3D, los canales que envía y, en algunos, el armado guiado. Al crear
-        un proyecto desde un kit, todo eso viene puesto.
+        Son proyectos publicados en <A href="/proyectos">Proyectos</A>: su modelo 3D, los canales que envían y, en algunos, el armado
+        guiado. Al crear el tuyo a partir de uno, todo eso viene puesto.
       </P>
 
       <H2 id="catalogo">Catálogo</H2>
       <Table
-        head={["Kit", "Nivel", "Armado", "Canales"]}
+        head={["Proyecto", "Nivel", "Armado", "Canales"]}
         rows={KITS.map((k) => [
-          <A key={k.slug} href={`/kits/${k.slug}`}>
+          <A key={k.slug} href={`/proyectos/${k.slug}`}>
             {k.name}
           </A>,
           k.difficulty,
@@ -35,7 +35,7 @@ export default function Page() {
 
       <H2 id="armado">El armado</H2>
       <P>
-        Puedes verlo sin cuenta en la ficha del kit. Dentro de un proyecto, en la pestaña <strong>Armado</strong>, tu progreso se
+        Puedes verlo sin cuenta en la ficha del proyecto. Dentro de un proyecto, en la pestaña <strong>Armado</strong>, tu progreso se
         guarda y aparece en el resumen.
       </P>
       <Ul>

@@ -11,7 +11,7 @@ const toc = [
 
 export default function Page() {
   return (
-    <Doc slug="modelos" title="Modelos 3D" lead="Tu proyecto puede verse en 3D con un modelo de kit o con tu propio archivo." toc={toc}>
+    <Doc slug="modelos" title="Modelos 3D" lead="Tu proyecto puede verse en 3D con el modelo de un proyecto de la comunidad o con tu propio archivo." toc={toc}>
       <H2 id="subir">Subir tu modelo</H2>
       <P>
         Al crear un proyecto desde cero, elige <strong>Subir mi modelo</strong> y escoge un archivo <C>.glb</C> de hasta 25 MB.
