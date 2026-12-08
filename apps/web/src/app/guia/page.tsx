@@ -19,15 +19,15 @@ const steps = [
     n: "02",
     title: "Conectar",
     text: "Cualquier placa que escriba líneas por USB: JSON, CSV o clave=valor. Tú eliges qué campo es cada cosa.",
-    href: "/conectar",
-    cta: "Configurar la fuente",
+    href: "/proyectos",
+    cta: "Crear un proyecto",
   },
   {
     n: "03",
     title: "Observar",
     text: "Orientación, mapa y gráficas se generan desde tu perfil. Graba la sesión a CSV cuando quieras.",
-    href: "/visor",
-    cta: "Abrir el visor",
+    href: "/proyectos",
+    cta: "Ir a mis proyectos",
   },
 ];
 

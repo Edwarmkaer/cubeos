@@ -29,7 +29,7 @@ export function CapsuleNav({
     <nav aria-label="Principal" className={cn("flex justify-center", className)}>
       <div
         onPointerLeave={() => setHover(null)}
-        className="rounded-xl border border-foreground/10 bg-secondary/80 text-foreground backdrop-blur-md"
+        className="rounded-xl bg-secondary/80 text-foreground backdrop-blur-md"
       >
         <ul
           className="flex items-center justify-center gap-1 p-1.5"

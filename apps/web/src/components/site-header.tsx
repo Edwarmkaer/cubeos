@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { CapsuleNav } from "@/components/capsule-nav";
-import { capsuleNav } from "@/components/station-nav";
+import { capsuleActive, stationCapsuleNav } from "@/components/station-nav";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -28,21 +28,12 @@ export function SiteHeader() {
   }
 
   // Fuera del inicio, el fondo y la cápsula son los de la portada; la cápsula queda fija abajo y marca la página actual.
-  const capsuleActive = capsuleNav.find((item) => pathname.startsWith(item.href))?.href;
 
   return (
     <>
       {/* Mismo fondo oscuro que la portada en todas las vistas. */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-well" />
-      <CapsuleNav items={capsuleNav} activeHref={capsuleActive} className="fixed inset-x-0 bottom-4 z-30 md:bottom-6" />
-      <header className="relative z-20 flex h-16 shrink-0 items-center px-3 md:px-6 lg:px-10">
-        <Link
-          href="/"
-          className="min-w-0 font-display text-2xl leading-none font-semibold tracking-[-0.02em] md:text-3xl"
-        >
-          CubeOS
-        </Link>
-      </header>
+      <CapsuleNav items={stationCapsuleNav} activeHref={capsuleActive(pathname)} className="fixed inset-x-0 bottom-4 z-30 md:bottom-6" />
     </>
   );
 }
