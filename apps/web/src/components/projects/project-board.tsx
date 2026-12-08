@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/auth/require-auth";
 import { ProjectLoading, ProjectMissing } from "@/components/projects/project-overview";
 import { ProjectNav } from "@/components/projects/project-nav";
 import { useProject } from "@/components/projects/use-project";
+import type { Project } from "@/components/projects/use-project";
 import { Button } from "@/components/ui/button";
 import { VisorApp } from "@/components/visor/visor-app";
 import { WAIT_HINT_MS, linkState, newChannels } from "@/lib/projects/connection";
@@ -231,7 +232,7 @@ function NewChannels({ project, board, onBoard }: { project: Doc<"projects">; bo
   );
 }
 
-function Loaded({ project }: { project: Doc<"projects"> }) {
+function Loaded({ project }: { project: Project }) {
   useProjectProfile(project);
   const { board, update, reset } = useProjectBoard(project);
   const state = useLinkState();
@@ -244,7 +245,7 @@ function Loaded({ project }: { project: Doc<"projects"> }) {
         <ProjectNav
           id={project._id}
           name={project.name}
-          hasModel={project.model.kind !== "none"}
+          model={project.model}
           actions={<Connection state={state} baudRate={baud} />}
         />
       }
@@ -252,7 +253,7 @@ function Loaded({ project }: { project: Doc<"projects"> }) {
       board={board}
       onBoard={update}
       onReset={reset}
-      modelUrl={modelUrl(project.model)}
+      modelUrl={modelUrl(project.model, project.modelFileUrl)}
       empty={<MonitorEmpty state={state} baudRate={baud} />}
     />
   );

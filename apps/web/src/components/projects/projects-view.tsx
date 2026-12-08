@@ -45,6 +45,9 @@ function Projects() {
             <IconPlus className="size-4" stroke={2} />
             Crear proyecto
           </Link>
+          <Link href="/kits" className="mt-4 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
+            o empieza desde un kit
+          </Link>
         </div>
       </div>
     );

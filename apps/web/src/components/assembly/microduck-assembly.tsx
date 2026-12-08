@@ -21,11 +21,13 @@ const MicroduckScene = lazy(() => import("@/components/assembly/microduck-scene"
 
 /**
  * Armado paso a paso del Microduck. `built` es cuántos pasos están hechos (0 = piezas sueltas,
- * N = robot completo). Reproducir arma o desarma solo, un paso cada PLAY_MS.
+ * N = robot completo). Reproducir arma o desarma solo, un paso cada PLAY_MS. En un proyecto,
+ * `initial` es su progreso guardado y `onBuilt` avisa cada cambio para guardarlo.
  */
-export function MicroduckAssembly() {
+export function MicroduckAssembly({ initial, onBuilt }: { initial?: number; onBuilt?: (built: number) => void } = {}) {
   const mounted = useMounted();
-  const [built, setBuilt] = useState(1);
+  const [built, setBuilt] = useState(() => Math.min(N, Math.max(initial ?? 1, 0)));
+  useEffect(() => onBuilt?.(built), [built, onBuilt]);
   const [play, setPlay] = useState<0 | 1 | -1>(0);
   const [ghost, setGhost] = useState(true);
   const [parts, setParts] = useState<StepParts>([]);

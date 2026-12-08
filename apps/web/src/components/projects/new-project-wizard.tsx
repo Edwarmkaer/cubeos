@@ -3,15 +3,18 @@
 import { IconBox, IconCpu, IconPackage, IconPlus, IconUpload, IconX } from "@tabler/icons-react";
 import { useMutation } from "convex/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
 
 import { RequireAuth } from "@/components/auth/require-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { KITS, kitBySlug } from "@/lib/kits";
+import type { Kit } from "@/lib/kits";
 import { BAUD_RATES, guessField } from "@/lib/telemetry/profile";
 import { cn } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
 
 type Channel = { key: string; label: string; unit: string; digits: number };
 
@@ -27,6 +30,10 @@ const PRESETS: { label: string; keys: string[] }[] = [
 ];
 
 const STEPS = ["Punto de partida", "Representación", "Datos"] as const;
+const UPLOAD_MAX_MB = 25;
+
+type Start = "kit" | "scratch";
+type Model = { kind: "none" } | { kind: "upload"; file: File };
 
 function Option({
   icon: Icon,
@@ -91,10 +98,33 @@ function ChannelRow({ channel, onChange, onRemove }: { channel: Channel; onChang
 function Wizard() {
   const router = useRouter();
   const create = useMutation(api.projects.create);
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
-  const [channels, setChannels] = useState<Channel[]>([]);
-  const [baudRate, setBaudRate] = useState(115200);
+  const uploadUrl = useMutation(api.projects.generateUploadUrl);
+  // `?kit=slug` (desde la ficha de un kit) empieza ya con el kit elegido.
+  const preset = kitBySlug(useSearchParams().get("kit") ?? "");
+  const [step, setStep] = useState(preset ? 2 : 0);
+  const [start, setStart] = useState<Start>(preset ? "kit" : "scratch");
+  const [kit, setKit] = useState<Kit | null>(preset ?? null);
+  const [model, setModel] = useState<Model>({ kind: "none" });
+  const [name, setName] = useState(preset?.name ?? "");
+  const [channels, setChannels] = useState<Channel[]>(preset?.channels ?? []);
+  const [baudRate, setBaudRate] = useState(preset?.baudRate ?? 115200);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const chooseKit = (k: Kit) => {
+    setKit(k);
+    setName((n) => n || k.name);
+    setChannels(k.channels);
+    setBaudRate(k.baudRate);
+    setStep(2);
+  };
+  const chooseFile = (file: File | undefined) => {
+    if (!file) return;
+    if (!/\.glb$/i.test(file.name)) return setError("El modelo debe ser un archivo .glb");
+    if (file.size > UPLOAD_MAX_MB * 1024 * 1024) return setError(`El modelo pasa de ${UPLOAD_MAX_MB} MB`);
+    setError(null);
+    setModel({ kind: "upload", file });
+    setStep(2);
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -112,9 +142,17 @@ function Wizard() {
     setBusy(true);
     setError(null);
     try {
+      let projectModel: { kind: "none" } | { kind: "kit"; kitSlug: string } | { kind: "upload"; storageId: Id<"_storage"> } = { kind: "none" };
+      if (start === "kit" && kit) projectModel = { kind: "kit", kitSlug: kit.slug };
+      else if (model.kind === "upload") {
+        const res = await fetch(await uploadUrl(), { method: "POST", headers: { "Content-Type": "model/gltf-binary" }, body: model.file });
+        if (!res.ok) throw new Error("No se pudo subir el modelo");
+        const { storageId } = (await res.json()) as { storageId: Id<"_storage"> };
+        projectModel = { kind: "upload", storageId };
+      }
       const id = await create({
         name,
-        model: { kind: "none" },
+        model: projectModel,
         channels: channels.filter((c) => c.key.trim()),
         connection: { protocol: "usb", baudRate },
       });
@@ -146,20 +184,83 @@ function Wizard() {
                 <>
                   <h1 className="text-2xl font-medium">¿Cómo empiezas?</h1>
                   <div role="radiogroup" className="mt-6 grid gap-1.5 sm:grid-cols-2">
-                    <Option icon={IconPackage} title="Desde un kit" detail="Modelo, armado y código listos para imprimir y montar." soon />
-                    <Option icon={IconCpu} title="Desde cero" detail="Tu propia placa o robot, con o sin modelo 3D." selected onSelect={() => setStep(1)} />
+                    <Option
+                      icon={IconPackage}
+                      title="Desde un kit"
+                      detail="Modelo, armado y canales listos para montar."
+                      selected={start === "kit"}
+                      onSelect={() => {
+                        setStart("kit");
+                        setStep(1);
+                      }}
+                    />
+                    <Option
+                      icon={IconCpu}
+                      title="Desde cero"
+                      detail="Tu propia placa o robot, con o sin modelo 3D."
+                      selected={start === "scratch"}
+                      onSelect={() => {
+                        setStart("scratch");
+                        setKit(null);
+                        setStep(1);
+                      }}
+                    />
                   </div>
                 </>
               )}
-              {step === 1 && (
+              {step === 1 && start === "kit" && (
+                <>
+                  <h1 className="text-2xl font-medium">Elige un kit</h1>
+                  <p className="mt-1 text-muted-foreground">Trae su modelo 3D, sus canales y, si lo tiene, el armado paso a paso.</p>
+                  <div role="radiogroup" className="mt-6 grid gap-1.5 sm:grid-cols-3">
+                    {KITS.map((k) => (
+                      <Option
+                        key={k.slug}
+                        icon={IconPackage}
+                        title={k.name}
+                        detail={`${k.difficulty} · ${k.steps ? `${k.steps} pasos de armado` : "sin armado"}`}
+                        selected={kit?.slug === k.slug}
+                        onSelect={() => chooseKit(k)}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+              {step === 1 && start === "scratch" && (
                 <>
                   <h1 className="text-2xl font-medium">¿Cómo se verá en 3D?</h1>
                   <p className="mt-1 text-muted-foreground">Puedes cambiarlo después.</p>
                   <div role="radiogroup" className="mt-6 grid gap-1.5 sm:grid-cols-3">
-                    <Option icon={IconUpload} title="Subir mi modelo" detail="Un archivo .glb de tu proyecto." soon />
+                    <Option
+                      icon={IconUpload}
+                      title="Subir mi modelo"
+                      detail={model.kind === "upload" ? model.file.name : `Un archivo .glb de hasta ${UPLOAD_MAX_MB} MB.`}
+                      selected={model.kind === "upload"}
+                      onSelect={() => fileInput.current?.click()}
+                    />
                     <Option icon={IconCpu} title="Placa genérica" detail="ESP32, Arduino, Pico…" soon />
-                    <Option icon={IconBox} title="Sin modelo" detail="El tablero no tendrá bloque 3D." selected onSelect={() => setStep(2)} />
+                    <Option
+                      icon={IconBox}
+                      title="Sin modelo"
+                      detail="El tablero no tendrá bloque 3D."
+                      selected={model.kind === "none"}
+                      onSelect={() => {
+                        setModel({ kind: "none" });
+                        setStep(2);
+                      }}
+                    />
                   </div>
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept=".glb,model/gltf-binary"
+                    className="hidden"
+                    onChange={(e) => {
+                      chooseFile(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                  {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
                 </>
               )}
               {step === 2 && (
@@ -171,6 +272,7 @@ function Wizard() {
                   }}
                 >
                   <h1 className="text-2xl font-medium">Tu proyecto</h1>
+                  {kit && start === "kit" && <p className="mt-1 text-muted-foreground">Desde el kit {kit.name}. Sus canales ya están puestos.</p>}
                   <label className="mt-6 grid gap-1.5 text-sm">
                     <span className="text-muted-foreground">Nombre</span>
                     <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Estación meteorológica" required maxLength={60} autoFocus className="h-10 text-base" />
@@ -247,14 +349,16 @@ function Wizard() {
         </div>
 
         <div className="mt-6 flex items-center justify-between border-t border-foreground/[0.06] pt-4">
-          <Button variant="ghost" onClick={() => (step === 0 ? router.push("/proyectos") : setStep(step - 1))}>
+          <Button variant="ghost" onClick={() => (step === 0 ? router.push("/proyectos") : setStep(step - 1))} disabled={busy}>
             {step === 0 ? "Cancelar" : "Atrás"}
           </Button>
           {step < 2 ? (
-            <Button onClick={() => setStep(step + 1)}>Siguiente</Button>
+            <Button onClick={() => setStep(step + 1)} disabled={step === 1 && start === "kit" && !kit}>
+              Siguiente
+            </Button>
           ) : (
             <Button type="submit" form="datos" disabled={busy || !name.trim()}>
-              {busy ? "Creando…" : "Crear proyecto"}
+              {busy ? (model.kind === "upload" && start === "scratch" ? "Subiendo modelo…" : "Creando…") : "Crear proyecto"}
             </Button>
           )}
         </div>
@@ -266,7 +370,9 @@ function Wizard() {
 export function NewProjectWizard() {
   return (
     <RequireAuth>
-      <Wizard />
+      <Suspense>
+        <Wizard />
+      </Suspense>
     </RequireAuth>
   );
 }

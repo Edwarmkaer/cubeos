@@ -1,5 +1,7 @@
 /** Dónde está el `.glb` de la representación de un proyecto. */
 
+import { kitModelUrl } from "../kits.ts";
+
 export type ModelRef =
   | { kind: "none" }
   | { kind: "kit"; kitSlug: string }
@@ -10,7 +12,7 @@ export type ModelRef =
 export function modelUrl(model: ModelRef, uploadUrl?: string | null): string | null {
   switch (model.kind) {
     case "kit":
-      return `/models/${model.kitSlug}.glb`;
+      return kitModelUrl(model.kitSlug);
     case "library":
       return `/models/boards/${model.boardSlug}.glb`;
     case "upload":

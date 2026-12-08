@@ -5,25 +5,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 
+import { assemblyTotal } from "@/lib/projects/progress";
 import { cn } from "@/lib/utils";
 
 /** Cabecera de un proyecto: ruta de vuelta a Proyectos, su nombre y las pestañas. */
 export function ProjectNav({
   id,
   name,
-  hasModel,
+  model,
   actions,
 }: {
   id: string;
   name: string;
-  hasModel: boolean;
+  model: { kind: string; kitSlug?: string };
   /** A la derecha de las pestañas (en el Tablero: la conexión). */
   actions?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const tabs = [
     { href: `/p/${id}`, label: "Resumen" },
-    ...(hasModel ? [{ href: `/p/${id}/armado`, label: "Armado" }] : []),
+    ...(assemblyTotal(model) > 0 ? [{ href: `/p/${id}/armado`, label: "Armado" }] : []),
     { href: `/p/${id}/tablero`, label: "Tablero" },
   ];
   const active = [...tabs].reverse().find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.href;

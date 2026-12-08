@@ -1,8 +1,10 @@
 /** Pasos de un proyecto (docs/specs/proyectos.md §4.3) y cuál toca ahora. */
 
+import { kitBySlug } from "../kits.ts";
+
 export type ProjectLike = {
   _id: string;
-  model: { kind: string };
+  model: { kind: string; kitSlug?: string };
   assemblyDone: string[];
   assemblyTotal?: number;
   codeDone: boolean;
@@ -12,10 +14,15 @@ export type ProjectLike = {
 export type StepId = "armado" | "codigo" | "conectar" | "tablero";
 export type Step = { id: StepId; title: string; detail: string; done: boolean };
 
+/** Pasos del armado guiado del proyecto (hoy solo los kits lo traen). */
+export function assemblyTotal(model: ProjectLike["model"]): number {
+  return model.kind === "kit" && model.kitSlug ? (kitBySlug(model.kitSlug)?.steps ?? 0) : 0;
+}
+
 export function projectSteps(p: ProjectLike): Step[] {
   const steps: Step[] = [];
-  if (p.model.kind !== "none" && (p.assemblyTotal ?? 0) > 0) {
-    const total = p.assemblyTotal ?? 0;
+  const total = p.assemblyTotal ?? assemblyTotal(p.model);
+  if (total > 0) {
     steps.push({
       id: "armado",
       title: "Arma tu proyecto",
