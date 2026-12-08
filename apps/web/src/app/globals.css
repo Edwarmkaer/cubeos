@@ -74,3 +74,24 @@ body {
 .robot-guides path[data-on="true"] {
   opacity: 0.55;
 }
+
+/* Tablero del visor (react-grid-layout): hueco de destino y asa de tamaño con la paleta del sitio. */
+.visor-board .react-grid-item.react-grid-placeholder {
+  background: rgb(180 151 207 / 0.12);
+  border-radius: 0.75rem;
+  opacity: 1;
+}
+.visor-board:not(.is-editing) .react-grid-item {
+  transition: none;
+}
+.visor-board .react-grid-item > .react-resizable-handle {
+  z-index: 40;
+  opacity: 1;
+}
+.visor-board .react-grid-item > .react-resizable-handle::after {
+  right: 6px;
+  bottom: 6px;
+  width: 8px;
+  height: 8px;
+  border-color: rgb(180 151 207 / 0.7);
+}

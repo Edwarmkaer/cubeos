@@ -16,6 +16,13 @@
   --chart-pitch: #a78bda;
   --chart-yaw: #d9a650;
   --radius: 8px;
+  /* Sintaxis del monitor (como un editor de código), con los colores de la marca. */
+  --code-key: #b497cf;
+  --code-number: #63c4d5;
+  --code-string: #d9a650;
+  --code-literal: #e38aa3;
+  --code-punct: rgb(232 232 240 / 0.32);
+  --code-time: rgb(232 232 240 / 0.28);
 }
 
 @theme inline {
@@ -23,7 +30,8 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-well: var(--well);
-  --color-muted: var(--muted);
+  /* Fondo sutil (shadcn: hover, pulsado); el gris de texto es muted-foreground. */
+  --color-muted: rgb(232 232 240 / 0.06);
   --color-muted-foreground: var(--muted);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
