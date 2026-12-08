@@ -25,6 +25,7 @@ export function ProjectNav({
   const tabs = [
     { href: `/p/${id}`, label: "Resumen" },
     ...(assemblyTotal(model) > 0 ? [{ href: `/p/${id}/armado`, label: "Armado" }] : []),
+    { href: `/p/${id}/codigo`, label: "Código" },
     { href: `/p/${id}/tablero`, label: "Tablero" },
   ];
   const active = [...tabs].reverse().find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))?.href;

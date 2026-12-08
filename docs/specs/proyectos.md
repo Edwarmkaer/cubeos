@@ -103,8 +103,8 @@ proyecto.
 
 ### 4.5 Código (`/p/[id]/codigo`)
 
-- **Formato** en tres líneas: una lectura por línea, JSON, a la velocidad elegida; latido
-  `{"hb":1}`; nombres reservados `roll/pitch/yaw` y `lat/lon`. Enlace a la Guía.
+- **Formato** en tres líneas: una lectura por línea, JSON, a la velocidad elegida; nombres
+  reservados `roll/pitch/yaw` (y `lat/lon`). Enlace a la Guía.
 - **Firmware de ejemplo** generado con *sus* canales y baudios: pestañas Arduino / ESP32
   (y MicroPython después). Botones copiar y descargar `.ino`.
 - **Probar formato**: un campo donde pegar una línea de su monitor serie; responde qué canales
@@ -186,7 +186,9 @@ boards           biblioteca de placas genéricas: slug, name, modelStorageId
    Hexápodo), `/kits`, `/kits/[slug]` y `/kits/[slug]/armado` públicos, `/p/[id]/armado` con el
    progreso guardado. `/construccion` redirige a `/kits`. La biblioteca de placas genéricas
    queda en «Pronto»: faltan sus modelos.
-4. **Código**: generador de firmware y validador de formato; la Guía en formato docs.
+4. **Código** (hecha): `/p/[id]/codigo` con firmware generado (Arduino, ESP32 y MicroPython) con
+   sus canales y baudios, copiar y descargar (marcan el paso Código) y «Probar formato»; la
+   Guía en formato docs.
 5. **Después**: Bluetooth (BLE), exportar/importar proyecto, compartir en solo lectura,
    grabar sesiones de telemetría.
 

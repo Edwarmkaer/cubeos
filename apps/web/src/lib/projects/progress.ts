@@ -34,7 +34,7 @@ export function projectSteps(p: ProjectLike): Step[] {
     {
       id: "codigo",
       title: "Escribe el código de tu placa",
-      detail: "Envía una línea JSON por lectura. La guía trae el formato y ejemplos para Arduino y ESP32.",
+      detail: "Una línea JSON por lectura. CubeOS te genera el código para Arduino, ESP32 o MicroPython con tus canales.",
       done: p.codeDone,
     },
     {
