@@ -140,8 +140,8 @@ function Overview({ project }: { project: Doc<"projects"> }) {
     ),
     codigo: (
       <div className="flex gap-1.5">
-        <Link href="/guia" className={buttonVariants({ size: "sm", variant: current === "codigo" ? "default" : "secondary" })}>
-          Ver la guía
+        <Link href={`/p/${project._id}/codigo`} className={buttonVariants({ size: "sm", variant: current === "codigo" ? "default" : "secondary" })}>
+          Ver código
         </Link>
         <Button size="sm" variant="ghost" onClick={() => void setCodeDone({ id: project._id, done: !project.codeDone })}>
           {project.codeDone ? "Desmarcar" : "Ya lo tengo"}

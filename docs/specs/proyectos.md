@@ -34,7 +34,7 @@ qué datos enviar ni cómo. El proyecto es el punto de partida; conectar es el p
 | `/p/[id]/tablero` | Tablero (el Visor actual) | sí |
 | `/kits` y `/kits/[slug]` | Catálogo de kits y su detalle (armado público) | no |
 | `/guia` | Documentación (estilo docs) | no |
-| `/entrar` | Iniciar sesión (GitHub, Google o usuario y contraseña) | no |
+| `/entrar` | Iniciar sesión (usuario y contraseña; Google opcional) | no |
 | `/cuenta` | Nombre, avatar y cerrar sesión | sí |
 
 `/visor`, `/construccion` y `/conectar` desaparecen: redirigen a `/proyectos` (o a `/kits`
@@ -103,8 +103,8 @@ proyecto.
 
 ### 4.5 Código (`/p/[id]/codigo`)
 
-- **Formato** en tres líneas: una lectura por línea, JSON, a la velocidad elegida; latido
-  `{"hb":1}`; nombres reservados `roll/pitch/yaw` y `lat/lon`. Enlace a la Guía.
+- **Formato** en tres líneas: una lectura por línea, JSON, a la velocidad elegida; nombres
+  reservados `roll/pitch/yaw` (y `lat/lon`). Enlace a la Guía.
 - **Firmware de ejemplo** generado con *sus* canales y baudios: pestañas Arduino / ESP32
   (y MicroPython después). Botones copiar y descargar `.ino`.
 - **Probar formato**: un campo donde pegar una línea de su monitor serie; responde qué canales
@@ -163,12 +163,11 @@ boards           biblioteca de placas genéricas: slug, name, modelStorageId
 
 ## 6. Cuentas
 
-- Convex Auth 2.x: GitHub, Google y **usuario y contraseña** (para quien no usa esos
-  proveedores). Tokens en el navegador (`ConvexAuthProvider`), sin proxy de Next.
-- OAuth: crear las apps en GitHub y Google con estas URL de retorno y guardar las claves con
-  `npx convex env set AUTH_GITHUB_CLIENT_ID …` (y `_SECRET`, y las de Google):
-  - `<NEXT_PUBLIC_CONVEX_SITE_URL>/oauth/github/callback`
-  - `<NEXT_PUBLIC_CONVEX_SITE_URL>/oauth/google/callback`
+- Convex Auth 2.x: **usuario y contraseña**, y Google como opción. GitHub se descartó: el
+  público de CubeOS no es solo gente que programa. Tokens en el navegador (`ConvexAuthProvider`).
+- Google: crear la app OAuth con la URL de retorno `<NEXT_PUBLIC_CONVEX_SITE_URL>/oauth/google/callback`,
+  guardar las claves con `npx convex env set AUTH_GOOGLE_CLIENT_ID …` (y `_SECRET`) y activar el
+  botón con `NEXT_PUBLIC_AUTH_GOOGLE=1` en la web. Sin eso, el botón no aparece.
 - Orígenes de vuelta permitidos: `convex/auth.ts` (`ORIGINS`).
 
 ## 7. Fases
@@ -186,7 +185,9 @@ boards           biblioteca de placas genéricas: slug, name, modelStorageId
    Hexápodo), `/kits`, `/kits/[slug]` y `/kits/[slug]/armado` públicos, `/p/[id]/armado` con el
    progreso guardado. `/construccion` redirige a `/kits`. La biblioteca de placas genéricas
    queda en «Pronto»: faltan sus modelos.
-4. **Código**: generador de firmware y validador de formato; la Guía en formato docs.
+4. **Código** (hecha): `/p/[id]/codigo` con firmware generado (Arduino, ESP32 y MicroPython) con
+   sus canales y baudios, copiar y descargar (marcan el paso Código) y «Probar formato»; la
+   Guía en formato docs.
 5. **Después**: Bluetooth (BLE), exportar/importar proyecto, compartir en solo lectura,
    grabar sesiones de telemetría.
 

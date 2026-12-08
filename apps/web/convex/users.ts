@@ -1,18 +1,10 @@
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { vGithubProfile } from "@convex-dev/auth/methods/github/server";
 import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
 
 import { internalMutation, mutation, query } from "./_generated/server";
 
 // Un usuario nuevo por cada cuenta nueva (sin enlazar cuentas por email: CubeOS no lo necesita).
-
-export const createUserGithub = internalMutation({
-  args: { method: v.object({ name: v.literal("github"), profile: vGithubProfile }) },
-  returns: v.id("users"),
-  handler: (ctx, { method: { profile } }) =>
-    ctx.db.insert("users", { name: profile.name ?? profile.login, email: profile.email, image: profile.avatarUrl, role: "user" }),
-});
 
 export const createUserGoogle = internalMutation({
   args: { method: v.object({ name: v.literal("google"), profile: vGoogleProfile }) },
