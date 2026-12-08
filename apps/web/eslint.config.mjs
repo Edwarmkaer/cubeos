@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Componentes de terceros copiados tal cual.
     "src/components/vendor/**",
+    // Código generado por Convex.
+    "convex/_generated/**",
   ]),
 ]);
 

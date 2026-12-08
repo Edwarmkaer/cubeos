@@ -1,0 +1,11 @@
+Model Information:
+* title:	Microduck
+* source:	https://github.com/pollen-robotics/microduck_rl (src/mjlab_microduck/robot/microduck, commit 29fe1f1a50ba2f05f196c3979da8b42622413d21)
+* author:	Pollen Robotics (https://pollen-robotics.com/microduck)
+
+Model License:
+* license type:	Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+Changes:
+Converted for CubeOS from the published MJCF (robot_walk.xml) and its STL meshes into a single GLB:
+one node per visual part, body hierarchy and joint data kept, meshes simplified (~15% of the original triangles).

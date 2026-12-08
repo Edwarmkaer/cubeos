@@ -54,7 +54,7 @@ export function PartTelemetry({ channels }: { channels: TelemetryChannel[] }) {
         );
       })}
       {!latest && (
-        <Link href="/conectar" className="block text-sm underline underline-offset-4">Conectar una fuente</Link>
+        <Link href="/proyectos" className="block text-sm underline underline-offset-4">Conectar desde un proyecto</Link>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 # ADR 0007 — CubeOS solo web, sin backend
 
-Fecha: 2026-11-25. Estado: aceptada. Sustituye a las ADR 0002, 0005 y 0006.
+Fecha: 2026-11-25. Estado: sustituida en parte por la [ADR 0008](0008-backend-convex.md) (proyectos en Convex). Sustituye a las ADR 0002, 0005 y 0006.
 
 ## Contexto
 

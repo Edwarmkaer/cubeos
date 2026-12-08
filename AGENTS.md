@@ -5,16 +5,19 @@ específica del proyecto.
 
 ## Propósito
 
-CubeOS es el proyecto personal de portafolio de Edwar: una estación de tierra web
-sin backend. Lee telemetría de una placa (Web Serial, perfiles configurables) y
-guía el armado de un modelo 3D cargado por el usuario. Ya no pertenece a
-CHASQUI-II ni a la UNI: no usar esos nombres. Decisión: [ADR 0007](docs/adr/0007-web-only.md).
+CubeOS es el proyecto personal de portafolio de Edwar: una web para crear proyectos
+de electrónica con telemetría. Cada proyecto tiene representación 3D (kit, modelo
+propio o ninguna), armado, código de ejemplo y un tablero que lee la placa por Web
+Serial. Proyectos y kits viven en Convex ([ADR 0008](docs/adr/0008-backend-convex.md));
+la telemetría se queda en el navegador. Ya no pertenece a
+CHASQUI-II ni a la UNI: no usar esos nombres. Antes: [ADR 0007](docs/adr/0007-web-only.md).
 El estado con backend Go queda en el tag `legacy/cubeos-v1`.
 
 ## Stack
 
 - Monorepo pnpm + Turbo con una sola app: `apps/web`.
 - Next.js (App Router), Tailwind, Zustand, three + React Three Fiber + drei.
+- Backend: Convex (datos, archivos y Convex Auth) en `apps/web/convex/`.
 - Despliegue estático en Vercel (raíz del proyecto: `apps/web`).
 
 ## Comandos
@@ -26,6 +29,7 @@ El estado con backend Go queda en el tag `legacy/cubeos-v1`.
 
 - `docs/roadmap.md` — versiones y próximos pasos.
 - `docs/adr/` — decisiones.
+- `docs/specs/` — specs de producto (`proyectos.md` es el flujo principal).
 
 ## Verificación requerida
 

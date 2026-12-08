@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { requireLiveSection } from "@/lib/sections";
 
 export const metadata: Metadata = {
   title: "Guía · CubeOS",
@@ -20,22 +19,21 @@ const steps = [
     n: "02",
     title: "Conectar",
     text: "Cualquier placa que escriba líneas por USB: JSON, CSV o clave=valor. Tú eliges qué campo es cada cosa.",
-    href: "/conectar",
-    cta: "Configurar la fuente",
+    href: "/proyectos",
+    cta: "Crear un proyecto",
   },
   {
     n: "03",
     title: "Observar",
     text: "Orientación, mapa y gráficas se generan desde tu perfil. Graba la sesión a CSV cuando quieras.",
-    href: "/visor",
-    cta: "Abrir el visor",
+    href: "/proyectos",
+    cta: "Ir a mis proyectos",
   },
 ];
 
 const link = "underline underline-offset-2 hover:text-foreground";
 
 export default function GuidePage() {
-  requireLiveSection();
   return (
     <main className="mx-auto w-full max-w-5xl px-6 pt-16 pb-36 lg:px-10">
       <h1 className="font-display text-5xl font-semibold tracking-[-0.01em]">Control de misión para tus máquinas</h1>
