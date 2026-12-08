@@ -14,7 +14,7 @@ export type ProjectLike = {
 export type StepId = "armado" | "codigo" | "conectar" | "tablero";
 export type Step = { id: StepId; title: string; detail: string; done: boolean };
 
-/** Pasos del armado guiado del proyecto (hoy solo los kits lo traen). */
+/** Pasos del armado guiado del proyecto (hoy solo lo traen los proyectos de la comunidad). */
 export function assemblyTotal(model: ProjectLike["model"]): number {
   return model.kind === "kit" && model.kitSlug ? (kitBySlug(model.kitSlug)?.steps ?? 0) : 0;
 }

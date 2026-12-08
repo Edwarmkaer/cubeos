@@ -27,8 +27,8 @@ export default function GuidePage() {
       <H2 id="flujo">El flujo</H2>
       <Steps
         items={[
-          { title: "Crea un proyecto", body: <>Desde un <A href="/guia/kits">kit</A> o desde cero, con o sin <A href="/guia/modelos">modelo 3D</A>. Ver <A href="/guia/primeros-pasos">Primeros pasos</A>.</> },
-          { title: "Ármalo", body: <>Los kits traen su armado guiado: pieza a pieza, con el modelo 3D.</> },
+          { title: "Crea un proyecto", body: <>A partir de uno de la <A href="/guia/comunidad">comunidad</A> o desde cero, con o sin <A href="/guia/modelos">modelo 3D</A>. Ver <A href="/guia/primeros-pasos">Primeros pasos</A>.</> },
+          { title: "Ármalo", body: <>Los proyectos de la comunidad traen su armado guiado: pieza a pieza, con el modelo 3D.</> },
           { title: "Escribe el código", body: <>Una línea JSON por lectura. CubeOS te genera el <A href="/guia/firmware">firmware de ejemplo</A> con tus canales.</> },
           { title: "Conecta la placa", body: <>Por USB desde Chrome o Edge. Ver <A href="/guia/conectar">Conectar por USB</A>.</> },
           { title: "Mira tus datos", body: <>En el <A href="/guia/tablero">tablero</A> del proyecto: monitor, valores, gráficas y el modelo moviéndose.</> },

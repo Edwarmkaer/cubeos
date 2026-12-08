@@ -14,7 +14,7 @@ export const GUIDE: GuideSection[] = [
   {
     title: "Tu proyecto",
     pages: [
-      { slug: "kits", title: "Kits y armado" },
+      { slug: "comunidad", title: "Proyectos de la comunidad" },
       { slug: "modelos", title: "Modelos 3D" },
       { slug: "tablero", title: "Tablero" },
     ],

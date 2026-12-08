@@ -186,8 +186,8 @@ function Wizard() {
                   <div role="radiogroup" className="mt-6 grid gap-1.5 sm:grid-cols-2">
                     <Option
                       icon={IconPackage}
-                      title="Desde un kit"
-                      detail="Modelo, armado y canales listos para montar."
+                      title="De la comunidad"
+                      detail="Parte de un proyecto publicado: modelo, armado y canales listos."
                       selected={start === "kit"}
                       onSelect={() => {
                         setStart("kit");
@@ -210,7 +210,7 @@ function Wizard() {
               )}
               {step === 1 && start === "kit" && (
                 <>
-                  <h1 className="text-2xl font-medium">Elige un kit</h1>
+                  <h1 className="text-2xl font-medium">Elige un proyecto de la comunidad</h1>
                   <p className="mt-1 text-muted-foreground">Trae su modelo 3D, sus canales y, si lo tiene, el armado paso a paso.</p>
                   <div role="radiogroup" className="mt-6 grid gap-1.5 sm:grid-cols-3">
                     {KITS.map((k) => (
@@ -272,7 +272,7 @@ function Wizard() {
                   }}
                 >
                   <h1 className="text-2xl font-medium">Tu proyecto</h1>
-                  {kit && start === "kit" && <p className="mt-1 text-muted-foreground">Desde el kit {kit.name}. Sus canales ya están puestos.</p>}
+                  {kit && start === "kit" && <p className="mt-1 text-muted-foreground">A partir de {kit.name}. Sus canales ya están puestos.</p>}
                   <label className="mt-6 grid gap-1.5 text-sm">
                     <span className="text-muted-foreground">Nombre</span>
                     <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Estación meteorológica" required maxLength={60} autoFocus className="h-10 text-base" />

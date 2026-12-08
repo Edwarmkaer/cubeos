@@ -26,13 +26,13 @@ qué datos enviar ni cómo. El proyecto es el punto de partida; conectar es el p
 | Ruta | Pantalla | Cuenta |
 | --- | --- | --- |
 | `/` | Landing (como hoy) | no |
-| `/proyectos` | Mis proyectos | sí |
+| `/proyectos` | Proyectos: arriba los de la comunidad, debajo «Mis proyectos» | no (lo tuyo, sí) |
+| `/proyectos/[slug]` y `/[slug]/armado` | Ficha de un proyecto de la comunidad y su armado en lectura | no |
 | `/proyectos/nuevo` | Asistente de creación | sí |
 | `/p/[id]` | Proyecto: Resumen | sí (dueño) |
 | `/p/[id]/armado` | Armado paso a paso | sí |
 | `/p/[id]/codigo` | Código: formato y firmware de ejemplo | sí |
 | `/p/[id]/tablero` | Tablero (el Visor actual) | sí |
-| `/kits` y `/kits/[slug]` | Catálogo de kits y su detalle (armado público) | no |
 | `/guia` | Documentación (estilo docs) | no |
 | `/entrar` | Iniciar sesión (usuario y contraseña; Google opcional) | no |
 | `/cuenta` | Nombre, avatar y cerrar sesión | sí |
@@ -40,7 +40,9 @@ qué datos enviar ni cómo. El proyecto es el punto de partida; conectar es el p
 `/visor`, `/construccion` y `/conectar` desaparecen: redirigen a `/proyectos` (o a `/kits`
 en el caso de construcción).
 
-**Navegación**: la cápsula de abajo pasa a ser *Inicio · Proyectos · Kits · Guía · Cuenta*.
+**Navegación**: la cápsula de abajo pasa a ser *Inicio · Proyectos · Guía · Cuenta*. Los kits dejan
+de ser una sección aparte: son los **proyectos de la comunidad**, arriba de `/proyectos` (`/kits`
+redirige ahí).
 Dentro de un proyecto, una segunda cápsula arriba a la izquierda con su nombre y las
 pestañas *Resumen · Armado · Código · Tablero*. Armado no aparece si el proyecto no tiene
 modelo; Tablero siempre.
@@ -50,7 +52,11 @@ modelo; Tablero siempre.
 Estilo: el de hoy. Fondo `bg-well`, bloques sin borde, cápsula, tipografía y paleta actuales.
 Nada de tarjetas genéricas con borde y sombra.
 
-### 4.1 Mis proyectos (`/proyectos`)
+### 4.1 Proyectos (`/proyectos`)
+
+Una sola página. Arriba, **De la comunidad**: los proyectos publicados (hoy los kits de
+`src/lib/kits.ts`), visibles sin cuenta. Debajo, **Mis proyectos**: los tuyos con «+ Nuevo
+proyecto», o una invitación a entrar si no hay sesión.
 
 - **Vacío**: un único bloque centrado. «Aún no tienes proyectos» + botón **Crear proyecto** +
   enlace «o explora los kits». Debajo, los kits destacados en miniatura (render del modelo).

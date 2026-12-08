@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/visor", destination: "/proyectos", permanent: false },
       { source: "/conectar", destination: "/proyectos", permanent: false },
-      { source: "/construccion", destination: "/kits", permanent: false },
+      { source: "/construccion", destination: "/proyectos", permanent: false },
+      { source: "/kits", destination: "/proyectos", permanent: false },
+      { source: "/guia/kits", destination: "/guia/comunidad", permanent: false },
+      { source: "/kits/:path*", destination: "/proyectos/:path*", permanent: false },
     ];
   },
 };

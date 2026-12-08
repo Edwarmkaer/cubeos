@@ -23,7 +23,7 @@ export default function Page() {
       </P>
       <Steps
         items={[
-          { title: "Punto de partida", body: <>Desde un <A href="/guia/kits">kit</A> (trae modelo, canales y armado) o desde cero.</> },
+          { title: "Punto de partida", body: <>A partir de uno de la <A href="/guia/comunidad">comunidad</A> (trae modelo, canales y armado) o desde cero.</> },
           { title: "Representación", body: <>Solo desde cero: sube tu <C>.glb</C> o elige «Sin modelo». Ver <A href="/guia/modelos">Modelos 3D</A>.</> },
           {
             title: "Datos",
@@ -45,7 +45,7 @@ export default function Page() {
       <Table
         head={["Paso", "Se completa cuando"]}
         rows={[
-          ["Armado", "Has montado todos los pasos (solo en kits con armado)."],
+          ["Armado", "Has montado todos los pasos (solo si el proyecto trae armado)."],
           ["Código", "Copias o descargas el firmware, o pulsas «Ya lo tengo»."],
           ["Conectar", "Llega la primera lectura válida de tu placa."],
           ["Tablero", "Siempre disponible."],

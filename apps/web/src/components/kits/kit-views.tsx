@@ -10,32 +10,26 @@ import { KITS, kitModelUrl } from "@/lib/kits";
 import type { Kit } from "@/lib/kits";
 import { cn } from "@/lib/utils";
 
-/** Catálogo de kits (`/kits`): un bloque por kit con su modelo girando. */
-export function KitsView() {
+/** Proyectos de la comunidad: un bloque por proyecto con su modelo girando (arriba de /proyectos). */
+export function CommunityProjects() {
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:none]">
-      <h1 className="text-2xl font-medium">Kits</h1>
-      <p className="mt-1 max-w-xl text-muted-foreground">
-        Proyectos listos para empezar: traen su modelo 3D, los canales que envían y, algunos, el armado paso a paso.
-      </p>
-      <div className="mt-6 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-        {KITS.map((kit) => (
-          <Link
-            key={kit.slug}
-            href={`/kits/${kit.slug}`}
-            className="group flex flex-col rounded-xl bg-background p-5 outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            <div className="pointer-events-none relative h-48">
-              <RobotViewer modelUrl={kitModelUrl(kit.slug)} attitude={null} mode="grid" />
-            </div>
-            <p className="mt-4 text-lg font-medium">{kit.name}</p>
-            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{kit.summary}</p>
-            <p className="mt-3 text-xs text-muted-foreground">
-              {kit.difficulty} · {kit.steps ? `${kit.steps} pasos de armado` : "sin armado guiado"} · {kit.channels.length} canales
-            </p>
-          </Link>
-        ))}
-      </div>
+    <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+      {KITS.map((kit) => (
+        <Link
+          key={kit.slug}
+          href={`/proyectos/${kit.slug}`}
+          className="group flex flex-col rounded-xl bg-background p-5 outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <div className="pointer-events-none relative h-44">
+            <RobotViewer modelUrl={kitModelUrl(kit.slug)} attitude={null} mode="grid" />
+          </div>
+          <p className="mt-4 text-lg font-medium">{kit.name}</p>
+          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{kit.summary}</p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {kit.difficulty} · {kit.steps ? `${kit.steps} pasos de armado` : "sin armado guiado"} · {kit.channels.length} canales
+          </p>
+        </Link>
+      ))}
     </div>
   );
 }
@@ -49,17 +43,17 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/** Ficha de un kit (`/kits/[slug]`): modelo, electrónica, canales, crédito y cómo empezar. */
+/** Ficha de un proyecto de la comunidad (`/proyectos/[slug]`): modelo, electrónica, canales, crédito y cómo empezar. */
 export function KitDetail({ kit }: { kit: Kit }) {
   return (
     <div className="grid min-h-0 flex-1 gap-1.5 overflow-y-auto [scrollbar-width:none] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:overflow-visible">
       <section className="flex flex-col gap-6 rounded-xl bg-background p-6 [scrollbar-width:none] lg:overflow-y-auto">
         <div>
           <p className="text-sm text-muted-foreground">
-            <Link href="/kits" className="transition-colors hover:text-foreground">
-              Kits
+            <Link href="/proyectos" className="transition-colors hover:text-foreground">
+              Proyectos
             </Link>{" "}
-            · {kit.difficulty}
+            · Comunidad · {kit.difficulty}
           </p>
           <h1 className="mt-1 text-3xl font-medium">{kit.name}</h1>
           <p className="mt-2 text-foreground/80">{kit.summary}</p>
@@ -67,10 +61,10 @@ export function KitDetail({ kit }: { kit: Kit }) {
         <div className="flex flex-wrap gap-2">
           <Link href={`/proyectos/nuevo?kit=${kit.slug}`} className={cn(buttonVariants(), "h-10 px-4")}>
             <IconPlus className="size-4" stroke={2} />
-            Crear proyecto con este kit
+            Crear mi proyecto a partir de este
           </Link>
           {kit.steps > 0 && (
-            <Link href={`/kits/${kit.slug}/armado`} className={cn(buttonVariants({ variant: "secondary" }), "h-10 px-4")}>
+            <Link href={`/proyectos/${kit.slug}/armado`} className={cn(buttonVariants({ variant: "secondary" }), "h-10 px-4")}>
               Ver armado · {kit.steps} pasos
               <IconArrowRight className="size-4" />
             </Link>
@@ -114,13 +108,13 @@ export function KitDetail({ kit }: { kit: Kit }) {
   );
 }
 
-/** Armado del kit en modo lectura (sin cuenta: el progreso no se guarda). */
+/** Armado de un proyecto de la comunidad en modo lectura (sin cuenta: el progreso no se guarda). */
 export function KitAssembly({ kit }: { kit: Kit }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <p className="text-sm">
-          <Link href={`/kits/${kit.slug}`} className="text-muted-foreground transition-colors hover:text-foreground">
+          <Link href={`/proyectos/${kit.slug}`} className="text-muted-foreground transition-colors hover:text-foreground">
             {kit.name}
           </Link>{" "}
           <span className="text-muted-foreground">·</span> Armado
