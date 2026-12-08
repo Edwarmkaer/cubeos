@@ -4,10 +4,15 @@ import { useConvexAuth } from "convex/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { NoBackend, hasBackend } from "@/components/convex-client-provider";
 import { CubeLoader } from "@/components/cube-loader";
 
 /** Las vistas de proyectos piden sesión: sin ella, a /entrar y de vuelta aquí al terminar. */
 export function RequireAuth({ children }: { children: React.ReactNode }) {
+  return hasBackend ? <Guard>{children}</Guard> : <NoBackend />;
+}
+
+function Guard({ children }: { children: React.ReactNode }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const router = useRouter();
   const pathname = usePathname();
