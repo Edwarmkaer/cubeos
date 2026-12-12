@@ -26,7 +26,7 @@ const mono = Geist_Mono({
 export const metadata: Metadata = {
   title: "CubeOS",
   description:
-    "Estación de tierra en el navegador: conecta tu placa, lee su telemetría y arma tu modelo 3D paso a paso.",
+    "Plataforma web para administrar proyectos de electrónica, conectar tu placa y visualizar su telemetría en un dashboard.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

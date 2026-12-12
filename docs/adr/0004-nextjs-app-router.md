@@ -1,5 +1,9 @@
 # Next.js en apps/web
 
+La elección de Next.js sigue vigente. Los apartados siguientes conservan el contexto
+de la decisión original; el backend actual es Convex ([0008](0008-backend-convex.md)),
+la telemetría permanece en el navegador y las rutas se organizan por proyectos.
+
 Vite era el bundler del ADR 0001. El equipo trabaja más fluido en Next.js, y las tres superficies (Visor, Construcción, Configuración) encajan en rutas de App Router. Aún no hay código, así que el coste de cambiar es bajo. El workflow del workspace sigue mandando: web estática primero, 3D después.
 
 **Decisión:** `apps/web` usa Next.js (App Router) con pnpm. Zustand, Tailwind CSS y Lucide se mantienen. El Visor en vivo corre en Client Components. Three.js, Recharts y React-Leaflet entran **después** de aprobar la composición estática. No se usan Route Handlers de Next como backend de telemetría: eso sigue en `apps/api` (Sprint 2).

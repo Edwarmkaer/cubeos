@@ -1,5 +1,9 @@
 # Monorepo multipaquete
 
+Estado actual: pnpm + Turbo con una sola app, `apps/web`, que incluye el frontend y
+las funciones de Convex ([0008](0008-backend-convex.md)). Los apartados siguientes
+conservan el contexto histórico; FastAPI, Sprint 2 y los paquetes separados ya no son planes vigentes.
+
 El frontend se construye ahora; el backend FastAPI llega en Sprint 2. Ambos deben hablar el mismo contrato de Muestra. Dos repositorios o tipos duplicados en el cliente harían divergir el JSON al conectar hardware.
 
 **Decisión:** un monorepo pnpm con `apps/web` (Next.js, ver [0004](0004-nextjs-app-router.md)) ahora, `packages/telemetry` como única fuente del contrato, y `apps/api` reservado para Sprint 2. El slice de vista previa ya creó `apps/web` y `packages/telemetry`; `apps/api` sigue sin crearse.

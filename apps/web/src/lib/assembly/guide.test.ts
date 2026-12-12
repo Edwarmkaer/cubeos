@@ -8,7 +8,7 @@ const md = readFileSync(new URL("../../../public/examples/cubesat-basico.md", im
 
 test("markdown de ejemplo: título, piezas y pasos", () => {
   const g = parseGuide(md, "guia.md");
-  assert.equal(g.title, "CubeSat básico 1U");
+  assert.equal(g.title, "Módulo de sensores");
   assert.equal(g.parts.length, 9);
   assert.deepEqual(g.parts[7], { id: "paneles", label: "Panel solar", qty: 4 });
   assert.equal(g.steps.length, 8);

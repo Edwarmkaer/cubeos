@@ -1,10 +1,14 @@
-# CubeSat básico 1U
+# Módulo de sensores
+
+Ejemplo de guía para un proyecto de electrónica con estructura modular, alimentación
+y sensores. Los identificadores de piezas y meshes corresponden al modelo de ejemplo;
+puedes adaptar el formato a tu propio hardware.
 
 ## Piezas
-- estructura: Estructura 1U (4 rieles y 2 marcos) x1
+- estructura: Estructura modular (4 rieles y 2 marcos) x1
 - eps: Tarjeta de potencia (EPS) x1
 - baterias: Celda 18650 x2
-- obc: Computadora de a bordo (ESP32) x1
+- obc: Controlador ESP32 x1
 - sensores: Tarjeta de sensores con GPS x1
 - radio: Radio LoRa con blindaje x1
 - antenas: Módulo de antenas x1
@@ -14,7 +18,7 @@
 ## Paso: Preparar la estructura
 piezas: estructura, tornillos
 meshes: Riel_*, Marco_Inferior
-> Concepto: los rieles son el único contacto con el desplegador; deben quedar limpios y sin rebabas.
+> Concepto: los rieles sostienen los módulos; deben quedar alineados y sin rebabas.
 
 Une los cuatro rieles al marco inferior con tornillos M3. Aprieta en cruz para no torcer el marco.
 
@@ -31,12 +35,12 @@ meshes: Bateria_*
 
 Coloca las dos celdas sobre la EPS y conecta el termistor antes de seguir.
 
-## Paso: Insertar la computadora de a bordo
+## Paso: Insertar el controlador
 piezas: obc
 meshes: OBC_*
-> Concepto: la IMU de la OBC define los ejes de la orientación que verás en el Visor.
+> Concepto: la IMU del controlador define los ejes de la orientación que verás en el tablero.
 
-Encaja la OBC en el bus. La flecha de la IMU apunta a +Z.
+Encaja el controlador en el bus. La flecha de la IMU apunta a +Z.
 
 ## Paso: Agregar sensores y GPS
 piezas: sensores

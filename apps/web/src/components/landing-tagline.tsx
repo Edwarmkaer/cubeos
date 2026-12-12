@@ -9,7 +9,7 @@ import type { Actor } from "@/lib/robots/stage";
 
 // Con un robot en escena la palabra lo nombra; con la escena vacía rota entre el resto.
 const ACTOR_WORD: Record<Actor, string> = { hexapod: "robot", drone: "dron" };
-const IDLE_WORDS = ["proyecto", "CanSat", "CubeSat"];
+const IDLE_WORDS = ["proyecto", "sensor", "placa"];
 const PREFIX = "Mira lo que siente";
 
 const HOLD_SECONDS = 2.8; // tiempo que cada palabra se queda con la escena vacía
@@ -253,7 +253,7 @@ export function LandingTagline({ ready }: { ready: boolean }) {
 
   return (
     <div ref={host} className="sr-only font-display">
-      <h1>CubeOS: mira lo que siente tu proyecto, robot, dron, CanSat o CubeSat</h1>
+      <h1>CubeOS: mira lo que siente tu proyecto, robot, dron, sensor o placa</h1>
     </div>
   );
 }
