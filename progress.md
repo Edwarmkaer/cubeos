@@ -2,6 +2,9 @@
 
 ## 2026-12-12 — Documentación de la plataforma
 
+Entrega: [PR #41](https://github.com/Edwarmkaer/cubeos/pull/41), rama
+`docs/plataforma-telemetria`. Pendiente de revisión y merge.
+
 - Revisión de `main` en `3a8e197`, coincidente con GitHub y sin cambios locales pendientes
   antes de esta actualización. El avance funcional ya estaba subido e integrado.
 - README y documentación alineados con la administración de proyectos y los dashboards
@@ -15,7 +18,9 @@
 ## Verificación de esta entrega
 
 - `pnpm test`: 13 archivos de pruebas pasan.
-- `pnpm lint` y `pnpm typecheck`: correctos.
+- `pnpm lint`, `pnpm typecheck` y `pnpm build`: correctos. El build avisa que no
+  encuentra métricas de fallback para Big Shoulders; no impide compilar.
+- Descripción pública del repositorio actualizada al concepto de plataforma.
 - Enlaces locales de Markdown y `git diff --check`: correctos.
 - Guía y landing inspeccionadas con Playwright + Chrome en escritorio (1440 × 1000)
   y móvil (390 × 844), sin errores de página ni desbordamiento horizontal.
