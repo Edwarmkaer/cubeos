@@ -4,10 +4,14 @@ Fecha: 2026-11-25. Estado: sustituida en parte por la [ADR 0008](0008-backend-co
 
 ## Contexto
 
-CubeOS nació como estación terrena del grupo CHASQUI-II (UNI) con API Go,
-PostgreSQL, almacenamiento S3, autenticación y despliegue en Railway. El autor
-ya no participa en ese grupo y rescata el software como proyecto personal de
-portafolio. Ese backend añadía mucha operación para poco valor visible.
+La implementación anterior usaba API Go, PostgreSQL, almacenamiento S3,
+autenticación y despliegue en Railway. CubeOS se replanteó como proyecto personal
+de portafolio para conectar hardware y visualizar su telemetría en el navegador.
+Ese backend añadía mucha operación para poco valor visible.
+
+Esta ADR registra la transición de esa fecha. El producto actual administra proyectos
+y dashboards con cuentas y persistencia en Convex, según la ADR 0008; las decisiones
+de almacenamiento exclusivamente local que siguen ya no son el estado vigente.
 
 ## Decisión
 

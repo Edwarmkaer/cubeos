@@ -8,9 +8,11 @@ específica del proyecto.
 CubeOS es el proyecto personal de portafolio de Edwar: una web para crear proyectos
 de electrónica con telemetría. Cada proyecto tiene representación 3D (kit, modelo
 propio o ninguna), armado, código de ejemplo y un tablero que lee la placa por Web
-Serial. Proyectos y kits viven en Convex ([ADR 0008](docs/adr/0008-backend-convex.md));
-la telemetría se queda en el navegador. Ya no pertenece a
-CHASQUI-II ni a la UNI: no usar esos nombres. Antes: [ADR 0007](docs/adr/0007-web-only.md).
+Serial. Proyectos y modelos subidos viven en Convex; los kits siguen en
+`apps/web/src/lib/kits.ts` (ver estado de [ADR 0008](docs/adr/0008-backend-convex.md)).
+La telemetría se queda en el navegador. Presentarlo como plataforma de proyectos y
+dashboards de telemetría, sin atribución institucional ni enfoque satelital.
+Antes: [ADR 0007](docs/adr/0007-web-only.md).
 El estado con backend Go queda en el tag `legacy/cubeos-v1`.
 
 ## Stack

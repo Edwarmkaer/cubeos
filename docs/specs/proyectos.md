@@ -1,15 +1,17 @@
 # Spec — Proyectos
 
-Estado: propuesta. Fecha: 2026-12-07. Decisión de backend: [ADR 0008](../adr/0008-backend-convex.md).
+Estado: implementada parcialmente; ver fases y pendientes en §7. Fecha inicial: 2026-12-07.
+Revisión: 2026-12-12. Decisión de backend: [ADR 0008](../adr/0008-backend-convex.md).
 
 ## 1. Idea
 
-CubeOS centraliza el camino completo de un proyecto de electrónica con telemetría:
+CubeOS es una plataforma para administrar proyectos de electrónica y visualizar su
+telemetría en un dashboard. Centraliza el camino completo:
 
 > crear el proyecto → armarlo → escribir su código → conectarlo → ver sus datos.
 
-Hoy la web empieza por «conecta tu placa», pero nadie puede conectar algo útil sin saber
-qué datos enviar ni cómo. El proyecto es el punto de partida; conectar es el paso 4.
+El proyecto es el punto de partida: reúne la configuración de la placa, sus canales
+y el tablero. El modelo 3D y el armado son opcionales; conectar es el paso 4.
 
 ## 2. Conceptos
 
@@ -37,8 +39,8 @@ qué datos enviar ni cómo. El proyecto es el punto de partida; conectar es el p
 | `/entrar` | Iniciar sesión (usuario y contraseña; Google opcional) | no |
 | `/cuenta` | Nombre, avatar y cerrar sesión | sí |
 
-`/visor`, `/construccion` y `/conectar` desaparecen: redirigen a `/proyectos` (o a `/kits`
-en el caso de construcción).
+`/visor`, `/construccion`, `/conectar` y `/kits` redirigen a `/proyectos`.
+Las secciones requieren `NEXT_PUBLIC_SECTIONS_LIVE=1` para estar habilitadas en un despliegue.
 
 **Navegación**: la cápsula de abajo pasa a ser *Inicio · Proyectos · Guía · Cuenta*. Los kits dejan
 de ser una sección aparte: son los **proyectos de la comunidad**, arriba de `/proyectos` (`/kits`
@@ -76,7 +78,7 @@ paso cabe en pantalla sin desplazamiento.
 2. **Representación** (solo desde cero)
    - **Subir mi modelo**: arrastrar un `.glb` (vista previa al momento, límite de tamaño).
    - **Placa genérica**: biblioteca de CubeOS (ESP32 DevKit, Arduino Uno/Nano, Raspberry
-     Pi Pico, CubeSat 1U…).
+     Pi Pico…). La biblioteca aún está pendiente; no es una opción disponible hoy.
    - **Sin modelo**: el tablero no tendrá bloque Modelo. Se puede añadir después.
 3. **Datos**
    - **Nombre** del proyecto (obligatorio).
@@ -135,33 +137,33 @@ El Visor actual, ligado al proyecto:
   («Editando tablero · arrastra y cambia el tamaño · Listo»). El tablero se guarda en el
   proyecto (Convex), no en el navegador.
 
-### 4.7 Kits (`/kits`)
+### 4.7 Proyectos de la comunidad (`/proyectos`)
 
-Catálogo público con detalle por kit: modelo 3D, lista de piezas, canales que envía y el
-armado en modo lectura. Botón **Crear proyecto con este kit** (pide cuenta si no la hay).
-Microduck es el primero.
+Catálogo público integrado en `/proyectos`, con detalle en `/proyectos/[slug]`: modelo
+3D, hardware, canales y armado en modo lectura cuando el kit trae guía. Permite crear
+un proyecto propio a partir del kit (requiere cuenta). Incluye Microduck, Crazyflie y Hexápodo.
+Las rutas antiguas `/kits` y `/kits/[slug]` redirigen a las rutas de proyectos.
 
 ## 5. Datos (Convex)
 
 ```text
 users            Convex Auth (nombre, email, avatar), role: "user" | "admin"
-projects         ownerId, name, kitId?, model, channels[], connection, board, assembly,
-                 codeDone, firstReadingAt?, lastLiveAt?, createdAt, updatedAt
-  model          { kind: "kit" } | { kind: "upload", storageId } |
-                 { kind: "library", boardId } | { kind: "none" }
+projects         ownerId, name, model, channels[], connection, board, assemblyDone[],
+                 codeDone, firstReadingAt?, lastLiveAt?, updatedAt
+  model          { kind: "kit", kitSlug } | { kind: "upload", storageId } |
+                 { kind: "library", boardSlug } | { kind: "none" }
   channels[]     { key, label, unit, digits }
   connection     { protocol: "usb" | "ble", baudRate }
   board          { blocks[], layout[] }   (el formato de lib/visor/layout.ts)
-  assembly       { done: string[] }       (ids de pasos)
-kits             en el código (src/lib/kits.ts), no en Convex: los cura CubeOS
-boards           biblioteca de placas genéricas: slug, name, modelStorageId
+  assemblyDone   string[]                (ids de pasos)
 ```
 
-- Índices: `projects.by_owner`, `kits.by_slug`.
-- Toda función de proyecto comprueba que el usuario es el dueño. Kits y placas: lectura
-  pública, escritura solo `admin`.
-- Archivos `.glb` en el storage de Convex (subida con URL firmada; límite de tamaño a
-  confirmar con los planes de Convex).
+- Índice: `projects.by_owner` (`ownerId`, `updatedAt`). Convex añade `_id` y `_creationTime`.
+- Toda función de proyecto comprueba que el usuario es el dueño.
+- Los kits están en `src/lib/kits.ts`, no en una tabla de Convex; sus modelos están en
+  `public/models`. La biblioteca de placas y la administración de catálogos en Convex
+  quedan pendientes.
+- Archivos `.glb` en el storage de Convex (subida con URL firmada; límite de 25 MB impuesto por la aplicación).
 - La telemetría **no** se guarda en el backend (ADR 0008). Solo `firstReadingAt` y
   `lastLiveAt` para el resumen.
 - Los datos locales de hoy (perfiles y tablero en `localStorage`) no se migran: no hay
@@ -177,6 +179,10 @@ boards           biblioteca de placas genéricas: slug, name, modelStorageId
 - Orígenes de vuelta permitidos: `convex/auth.ts` (`ORIGINS`).
 
 ## 7. Fases
+
+Registro de implementación: las fases 1–4 están integradas en `main` a través de
+los PRs #35–#39. La biblioteca de placas sigue pendiente. Las rutas antiguas de las
+notas de cada fase reflejan su entrega inicial; las rutas actuales están en §3.
 
 1. **Base** (hecha): Convex en `apps/web/convex`, Convex Auth, `/entrar`, `/cuenta`,
    `/proyectos` (vacío y lista), asistente con «Desde cero» + «Sin modelo» (kits, subida y
@@ -197,9 +203,9 @@ boards           biblioteca de placas genéricas: slug, name, modelStorageId
 5. **Después**: Bluetooth (BLE), exportar/importar proyecto, compartir en solo lectura,
    grabar sesiones de telemetría.
 
-## 8. Apartados que agrego
+## 8. Alcance del producto
 
-- **Catálogo de kits** público (`/kits`): sirve de escaparate del portafolio y de punto de
+- **Proyectos de la comunidad** públicos (`/proyectos`): sirve de escaparate del portafolio y de punto de
   partida para quien no tiene modelo.
 - **Biblioteca de placas genéricas**: para quien no tiene modelo pero quiere representación.
 - **Probar formato** en Código: evita el «conecto y no pasa nada».

@@ -17,7 +17,7 @@ const toc = [
 
 export default function GuidePage() {
   return (
-    <Doc slug="" title="Introducción" lead="CubeOS es una estación de tierra en el navegador para robots, CanSats y cualquier placa con USB." toc={toc}>
+    <Doc slug="" title="Introducción" lead="CubeOS es una plataforma web para administrar proyectos de electrónica, conectar placas por USB y visualizar su telemetría en dashboards." toc={toc}>
       <H2 id="que-es">Qué es CubeOS</H2>
       <P>
         Reúne en un solo sitio el camino completo de un proyecto de electrónica con telemetría: su modelo 3D, el armado paso a

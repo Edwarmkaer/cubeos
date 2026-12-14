@@ -18,7 +18,7 @@ quieren publicar y actualizar sin redesplegar la web.
   (`apps/web/convex/`) y almacenamiento de archivos para los `.glb`.
 - Autenticación con **Convex Auth** (usuario y contraseña; Google opcional).
 - En Convex viven: usuarios, proyectos (canales, conexión, tablero, progreso de armado),
-  modelos subidos y el catálogo de kits.
+  modelos subidos y, como objetivo posterior, el catálogo de kits.
 - La **telemetría sigue entrando y quedándose en el navegador** (Web Serial; después
   Bluetooth). No se envía al backend en esta versión.
 - El frontend sigue en Vercel; Convex se despliega con su CLI y la integración de Vercel.
@@ -31,6 +31,15 @@ quieren publicar y actualizar sin redesplegar la web.
 - Nuevas variables de entorno (`CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, claves de OAuth)
   y un paso de despliegue más.
 - Las vistas públicas (landing, kits, Guía) no requieren cuenta; crear proyectos sí.
+
+## Estado implementado (2026-12-12)
+
+- Convex guarda las cuentas, los proyectos, los tableros, el progreso de armado y los
+  modelos subidos. La telemetría permanece en el navegador.
+- El catálogo de kits todavía vive en `apps/web/src/lib/kits.ts`, con modelos en
+  `public/models`. Moverlo a Convex sigue siendo una posibilidad prevista por esta decisión.
+- Los kits se presentan como proyectos de la comunidad en `/proyectos`; `/kits` redirige
+  allí. Las secciones se habilitan con `NEXT_PUBLIC_SECTIONS_LIVE=1`.
 
 ## Opciones consideradas
 
