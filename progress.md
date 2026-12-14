@@ -3,7 +3,7 @@
 ## 2026-12-12 — Documentación de la plataforma
 
 Entrega: [PR #41](https://github.com/Edwarmkaer/cubeos/pull/41), rama
-`docs/plataforma-telemetria`. Pendiente de revisión y merge.
+`docs/plataforma-telemetria`. Merge autorizado el 2026-12-14; versión preparada: `0.3.0`.
 
 - Revisión de `main` en `3a8e197`, coincidente con GitHub y sin cambios locales pendientes
   antes de esta actualización. El avance funcional ya estaba subido e integrado.
@@ -17,7 +17,7 @@ Entrega: [PR #41](https://github.com/Edwarmkaer/cubeos/pull/41), rama
 
 ## Verificación de esta entrega
 
-- `pnpm test`: 13 archivos de pruebas pasan.
+- `pnpm test`: 79 pruebas pasan en la verificación del 2026-12-14.
 - `pnpm lint`, `pnpm typecheck` y `pnpm build`: correctos. El build avisa que no
   encuentra métricas de fallback para Big Shoulders; no impide compilar.
 - Descripción pública del repositorio actualizada al concepto de plataforma.
@@ -44,7 +44,7 @@ Entrega: [PR #41](https://github.com/Edwarmkaer/cubeos/pull/41), rama
   en la revisión del 2026-12-12. No se incorpora a esta entrega documental.
 - Preparar la biblioteca de placas genéricas; Bluetooth, importar/exportar proyectos
   y grabación de sesiones siguen pendientes.
-- Acordar la próxima versión funcional. Ambos manifiestos y el último tag siguen en
-  `0.2.1`; el avance del 2026-12-08 todavía no tiene una versión propia.
+- Versión `0.3.0` preparada en ambos manifiestos para registrar el avance integrado
+  del 2026-12-08 y su documentación; crear el tag sobre el merge del PR #41.
 - Antes de publicar las secciones, verificar su configuración y el flujo completo
   con Convex y una placa real. Este PR no activa secciones ni realiza despliegues.
